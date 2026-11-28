@@ -18,7 +18,7 @@ spec:
           main:
             image:
               repository: docker.io/bellamy/scrob
-              tag: 2.39.1
+              tag: 2.40.0
             envFrom:
               - secretRef:
                   name: scrob-secret
