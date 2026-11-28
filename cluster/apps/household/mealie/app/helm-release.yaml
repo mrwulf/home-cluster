@@ -43,8 +43,6 @@ spec:
               SMTP_AUTH_STRATEGY: none
               SMTP_FROM_EMAIL: meals@${SECRET_DOMAIN}
               TOKEN_TIME: 720
-              OPENAI_BASE_URL: http://ollama.ai.svc.cluster.local:11424/v1
-              OPENAI_API_KEY: ignored
               MEALIE_TRUSTED_PROXIES: "10.244.0.0/16"
               MEALIE_FORWARDED_ALLOW_IPS: "10.244.0.0/16"
               OIDC_CONFIGURATION_URL: https://id.${SECRET_DOMAIN}/.well-known/openid-configuration
@@ -62,7 +60,7 @@ spec:
                 cpu: 10m
                 memory: 411M
               limits:
-                memory: 512M
+                memory: 1Gi
             securityContext:
               allowPrivilegeEscalation: false
               readOnlyRootFilesystem: true
@@ -107,10 +105,6 @@ spec:
         path: "/mnt/user/backups/mealie"
         globalMounts:
           - path: /app/data/backups
-      nltk-data:
-        type: emptyDir
-        globalMounts:
-          - path: /nltk_data
       temp:
         type: emptyDir
         globalMounts:
