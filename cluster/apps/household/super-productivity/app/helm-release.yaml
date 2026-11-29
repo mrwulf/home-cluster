@@ -53,6 +53,8 @@ spec:
                 value: /app/data
               - name: PUBLIC_URL
                 value: https://sp-sync.${SECRET_DOMAIN}
+              - name: CAPTURE_CONNECTOR_ENABLED
+                value: "true"
               - name: CORS_ENABLED
                 value: "true"
               - name: CORS_ORIGINS
