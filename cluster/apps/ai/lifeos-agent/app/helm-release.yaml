@@ -124,6 +124,34 @@ spec:
                 memory: 32Mi
               limits:
                 memory: 128Mi
+          # LifeOS's Workflows clock: every minute it starts each due schedule,
+          # interval and one-off workflow. Idle passes run no model; only a
+          # due workflow with a model step does. It runs the install on the
+          # shared volume, so it needs the Claude sign-in for those steps and
+          # nothing else (no Rowboat key, no Forgejo credentials).
+          scheduler:
+            image: *image
+            command:
+              - bash
+              - -euc
+              - exec bun "$HOME/.claude/LIFEOS/WORKFLOWS/engine/dispatcher.ts" serve
+            env:
+              HOME: *home
+              LIFEOS_DIR: /data/home/.claude/LIFEOS
+              LIFEOS_NOTIFICATION_CHANNEL: headless
+              # Subscription sign-in only: never add ANTHROPIC_API_KEY.
+              CLAUDE_CODE_OAUTH_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: lifeos-agent
+                    key: CLAUDE_CODE_OAUTH_TOKEN
+            securityContext: *securityContext
+            resources:
+              requests:
+                cpu: 20m
+                memory: 128Mi
+              limits:
+                memory: 1Gi
     defaultPodOptions:
       automountServiceAccountToken: false
       enableServiceLinks: false
