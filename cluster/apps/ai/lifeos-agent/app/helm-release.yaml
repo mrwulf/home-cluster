@@ -134,7 +134,18 @@ spec:
             command:
               - bash
               - -euc
-              - exec bun "$HOME/.claude/LIFEOS/WORKFLOWS/engine/dispatcher.ts" serve
+              - |
+                # Claude Code hands hooks and shell tools no credentials, so a
+                # detached job such as the memory reviewer starts signed out.
+                # LifeOS reads this one key from its .env as a fallback.
+                umask 077
+                envFile="$HOME/.claude/.env"
+                touch "$envFile"
+                { grep -v '^CLAUDE_CODE_OAUTH_TOKEN=' "$envFile" || true
+                  printf 'CLAUDE_CODE_OAUTH_TOKEN=%s\n' "$CLAUDE_CODE_OAUTH_TOKEN"
+                } > "$envFile.tmp"
+                mv "$envFile.tmp" "$envFile"
+                exec bun "$HOME/.claude/LIFEOS/WORKFLOWS/engine/dispatcher.ts" serve
             env:
               HOME: *home
               LIFEOS_DIR: /data/home/.claude/LIFEOS
