@@ -1,7 +1,7 @@
 ---
 # The agent runs commands on request from people and other agents, so it reaches
-# only DNS, Rowboat, Forgejo, the ToolHive gateway and public HTTPS: nothing else
-# directly in the cluster or on the LAN.
+# only DNS, Rowboat, Forgejo, the ToolHive gateway, Outline, the external Traefik
+# gateway and public HTTPS: nothing else directly in the cluster or on the LAN.
 #
 # ToolHive is a deliberate exception to least privilege (owner's decision,
 # 2026-11-26): the gateway asks for no login and its tools include cluster-admin
@@ -53,6 +53,26 @@ spec:
       toPorts:
         - ports:
             - port: "3000"
+              protocol: TCP
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: household
+            k8s:app.kubernetes.io/name: outline
+      toPorts:
+        - ports:
+            - port: "8080"
+              protocol: TCP
+    # The public hostnames resolve to this gateway's LAN address. Cilium applies
+    # policy after translating that to a Traefik pod, so a CIDR rule cannot
+    # match it, and this opens every hostname the gateway serves.
+    - toEndpoints:
+        - matchLabels:
+            k8s:io.kubernetes.pod.namespace: networking
+            k8s:app.kubernetes.io/name: traefik
+            k8s:app.kubernetes.io/instance: traefik-external-networking
+      toPorts:
+        - ports:
+            - port: "8443"
               protocol: TCP
     - toCIDRSet:
         - cidr: 0.0.0.0/0
