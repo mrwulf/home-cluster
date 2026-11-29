@@ -60,7 +60,8 @@ must contain. When Renovate moves the upstream pin, the build fails until
   (relationship notes, active work) out. Identity and goals files still load, so
   anyone who can invoke the agent can ask about them.
 - The agent runs with permission prompts off. Whoever can mention it can run
-  commands in the pod, which holds its three tokens and can reach public HTTPS.
+  commands in the pod, which holds its three tokens and can reach public HTTPS,
+  Outline, and every app on the external gateway.
 - Through ToolHive, whoever can mention it can also control the cluster
   (cluster-admin), Home Assistant and the other connected services. This is a
   deliberate choice; to withdraw it, remove the gateway's egress rule and the
