@@ -109,6 +109,11 @@ spec:
                   secretKeyRef:
                     name: lifeos-agent
                     key: CLAUDE_CODE_OAUTH_TOKEN
+              SP_CAPTURE_TOKEN:
+                valueFrom:
+                  secretKeyRef:
+                    name: lifeos-agent
+                    key: SP_CAPTURE_TOKEN
               AGENT_MODEL: sonnet
               AGENT_TURN_TIMEOUT_SECONDS: "1200"
             securityContext: *securityContext
