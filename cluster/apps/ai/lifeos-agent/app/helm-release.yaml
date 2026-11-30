@@ -84,7 +84,9 @@ spec:
           app:
             image: *image
             command: ["lifeos-agent"]
-            env:
+            # The scheduler merges this whole map, so a workflow step that
+            # names a variable here gets it from the scheduler too.
+            env: &agentEnv
               HOME: *home
               LIFEOS_CONFIG_DIR: *lifeosDir
               FORGEJO_URL: *forgejo
@@ -132,8 +134,9 @@ spec:
           # LifeOS's Workflows clock: every minute it starts each due schedule,
           # interval and one-off workflow. Idle passes run no model; only a
           # due workflow with a model step does. It runs the install on the
-          # shared volume, so it needs the Claude sign-in for those steps and
-          # nothing else (no Rowboat key, no Forgejo credentials).
+          # shared volume. A command step gets only the variables it names
+          # under env:, copied from this container, so the scheduler carries
+          # the agent's whole environment (*agentEnv) and cannot drift from it.
           scheduler:
             image: *image
             command:
@@ -152,15 +155,9 @@ spec:
                 mv "$envFile.tmp" "$envFile"
                 exec bun "$HOME/.claude/LIFEOS/WORKFLOWS/engine/dispatcher.ts" serve
             env:
-              HOME: *home
+              <<: *agentEnv
               LIFEOS_DIR: /data/home/.claude/LIFEOS
               LIFEOS_NOTIFICATION_CHANNEL: headless
-              # Subscription sign-in only: never add ANTHROPIC_API_KEY.
-              CLAUDE_CODE_OAUTH_TOKEN:
-                valueFrom:
-                  secretKeyRef:
-                    name: lifeos-agent
-                    key: CLAUDE_CODE_OAUTH_TOKEN
             securityContext: *securityContext
             resources:
               requests:
