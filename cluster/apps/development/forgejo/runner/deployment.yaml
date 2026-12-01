@@ -26,7 +26,7 @@ spec:
         fsGroupChangePolicy: OnRootMismatch
       initContainers:
         - name: register-runner
-          image: code.forgejo.org/forgejo/runner:13.2.2
+          image: code.forgejo.org/forgejo/runner:13.3.0
           resources:
             requests:
               cpu: 10m
@@ -65,7 +65,7 @@ spec:
               subPath: config.yaml
       containers:
         - name: runner
-          image: code.forgejo.org/forgejo/runner:13.2.2
+          image: code.forgejo.org/forgejo/runner:13.3.0
           command:
             - forgejo-runner
             - daemon
