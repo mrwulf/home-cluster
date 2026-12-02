@@ -52,3 +52,12 @@ spec:
               memory: 128Mi
             limits:
               memory: 512Mi
+          # The container runs with a read-only root filesystem, and the server writes its
+          # patch/apply payloads to /tmp before calling kubectl (patch tools failed with EROFS).
+          volumeMounts:
+            - name: tmp
+              mountPath: /tmp
+      # emptyDir, not a PVC: the files are per-call scratch and fully disposable.
+      volumes:
+        - name: tmp
+          emptyDir: {}
