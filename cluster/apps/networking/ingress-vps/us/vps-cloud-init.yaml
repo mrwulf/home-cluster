@@ -370,10 +370,8 @@ runcmd:
           --management-url "${NETBIRD_SELFHOSTED_MGMT_URL}" \
           --setup-key "${NETBIRD_SELFHOSTED_SETUP_KEY}" \
           --interface-name wt0 \
-          --enable-rosenpass \
           --enable-ssh-root \
           --allow-server-ssh \
-          --rosenpass-permissive \
           --disable-dns \
           --wireguard-port 51822; then
           echo "NetBird connected successfully"
