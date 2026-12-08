@@ -25,7 +25,7 @@ spec:
           init-migrations:
             image:
               repository: ghcr.io/warreth/super-sync-server
-              tag: v20.2.0
+              tag: v20.3.2
             resources:
               requests:
                 cpu: 10m
