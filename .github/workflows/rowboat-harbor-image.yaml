@@ -19,7 +19,7 @@ permissions:
 
 env:
   # renovate: depName=rowboatlabs/rowboat datasource=github-releases
-  ROWBOAT_VERSION: v1.0.9
+  ROWBOAT_VERSION: v1.1.4
 
 jobs:
   build:
