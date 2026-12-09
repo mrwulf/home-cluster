@@ -46,7 +46,7 @@ spec:
               # Built by .github/workflows/rowboat-harbor-image.yaml: upstream
               # publishes no Harbor image.
               repository: ghcr.io/mrwulf/rowboat-harbor
-              tag: v1.0.9
+              tag: v1.1.4
             env:
               PORT: "4272"
               HARBOR_NAME: Home Spaces
