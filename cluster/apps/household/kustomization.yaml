@@ -4,7 +4,6 @@ resources:
   - namespace.yaml
   # - adventurelog/ks.yaml
   - box/ks.yaml
-  - ca-dmv/ks.yaml
   - dawarich/ks.yaml
   - dmv-practice/ks.yaml
   - karakeep/ks.yaml

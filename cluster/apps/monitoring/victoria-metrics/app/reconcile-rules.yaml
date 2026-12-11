@@ -1,0 +1,43 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/datreeio/CRDs-catalog/main/monitoring.coreos.com/prometheusrule_v1.json
+apiVersion: monitoring.coreos.com/v1
+kind: PrometheusRule
+metadata:
+  name: reconcile-failures
+  namespace: monitoring
+spec:
+  groups:
+    # These catch failures that leave Flux objects Ready: a rejected admission
+    # request, or an operator that can't apply its own custom resources.
+    - name: reconcile.rules
+      rules:
+        - alert: KyvernoPolicyError
+          annotations:
+            summary: "Kyverno policy {{ $labels.policy_name }} is failing to evaluate."
+            description: >-
+              Kyverno policy {{ $labels.policy_name }} returned errors for {{ $labels.resource_kind }}
+              admission requests in the last 30 minutes. Those requests may be rejected; check
+              warning events for the policy.
+          expr: |
+            sum by (policy_name, resource_kind) (
+              increase({__name__=~"kyverno_.+_policy_results_total", result="error", execution_cause="admission_request"}[30m])
+            ) > 0
+          for: 10m
+          labels:
+            severity: critical
+        - alert: OperatorReconcileFailing
+          annotations:
+            summary: "{{ $labels.namespace }} {{ $labels.controller }} controller keeps failing to reconcile."
+            description: >-
+              The {{ $labels.controller }} controller ({{ $labels.job }}) has returned reconcile
+              errors continuously for over an hour. Check the operator's logs.
+          # The window is longer than controller-runtime's maximum retry backoff, so a
+          # permanently failing object doesn't flap. VolSync's controllers are excluded:
+          # they log update conflicts constantly, and volsync-rules alerts on real failures.
+          expr: |
+            sum by (job, namespace, controller) (
+              increase(controller_runtime_reconcile_errors_total{controller!~"replication(source|destination)"}[20m])
+            ) > 0
+          for: 1h
+          labels:
+            severity: warning
