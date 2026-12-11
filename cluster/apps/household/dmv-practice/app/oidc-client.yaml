@@ -1,0 +1,26 @@
+---
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: dmv-practice
+spec:
+  name: DMV Practice
+  logo:
+    # Not in dashboard-icons; the VLC traffic cone, orange on any background.
+    logoUrl: https://cdn.simpleicons.org/vlcmediaplayer
+    darkLogoUrl: https://cdn.simpleicons.org/vlcmediaplayer
+  isPublic: true
+  pkceEnabled: true
+  launchUrl: https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}/
+  callbackUrls:
+    - https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}/auth/callback
+  logoutCallbackUrls:
+    - https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}/
+  allowedUserGroups:
+    - name: users
+      namespace: auth
+  secret:
+    name: dmv-practice-oidc-credentials
+    keys:
+      clientID: OIDC_CLIENT_ID
+      issuerUrl: OIDC_ISSUER_URL
