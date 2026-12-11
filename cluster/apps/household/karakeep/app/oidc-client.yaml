@@ -5,6 +5,10 @@ metadata:
   name: karakeep
 spec:
   name: Karakeep
+  logo:
+    # The base icon is a white mark, invisible on light backgrounds.
+    logoUrl: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/karakeep-dark.webp
+    darkLogoUrl: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/karakeep.webp
   pkceEnabled: true
   launchUrl: https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}/
   callbackUrls:

@@ -5,6 +5,10 @@ metadata:
   name: postiz
 spec:
   name: Postiz
+  logo:
+    # Dark mark for light backgrounds, lighter mark for dark ones.
+    logoUrl: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/postiz-dark.webp
+    darkLogoUrl: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/postiz.webp
   launchUrl: https://social.${SECRET_DOMAIN}/
   callbackUrls:
     # Postiz's generic OAuth provider uses ${FRONTEND_URL}/settings as the redirect URI

@@ -6,8 +6,9 @@ metadata:
 spec:
   name: CA DMV Practice
   logo:
-    # Not in dashboard-icons; don't retry the template URL.
-    autoGenerate: false
+    # Not in dashboard-icons; the VLC traffic cone, orange on any background.
+    logoUrl: https://cdn.simpleicons.org/vlcmediaplayer
+    darkLogoUrl: https://cdn.simpleicons.org/vlcmediaplayer
   isPublic: true
   pkceEnabled: true
   launchUrl: https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}/
