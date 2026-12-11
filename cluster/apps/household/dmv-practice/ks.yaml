@@ -15,7 +15,7 @@ spec:
   components:
     - ../../../../templates/volsync/primary
   # The claim was created from the init template, without the restore dataSourceRef the primary
-  # template adds. That field is immutable, so never re-apply the claim once it exists.
+  # template adds. That field is immutable, so Flux must not apply the claim again.
   patches:
     - target:
         kind: PersistentVolumeClaim
@@ -26,7 +26,7 @@ spec:
         metadata:
           name: dmv-practice-data
           annotations:
-            kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
+            kustomize.toolkit.fluxcd.io/ssa: Ignore
   prune: true
   sourceRef:
     kind: GitRepository
