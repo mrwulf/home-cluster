@@ -22,29 +22,6 @@ spec:
             fsGroup: ${APP_GID}
             fsGroupChangePolicy: OnRootMismatch
             seccompProfile: { type: RuntimeDefault }
-        # One-shot copy of the history from the former ca-dmv volume; drop with the old claim once
-        # the new app is backed up.
-        initContainers:
-          migrate:
-            image:
-              repository: docker.io/library/busybox
-              tag: 1.37.0
-            command: ["/bin/sh", "-c"]
-            args:
-              - |
-                set -eu
-                if ls /data/dmv-practice.db* >/dev/null 2>&1; then echo "already migrated"; exit 0; fi
-                ls -la /old
-                for f in /old/*; do
-                  name=$(basename "$f")
-                  case "$name" in ca-dmv.db*) name="dmv-practice.db$${name#ca-dmv.db}" ;; esac
-                  cp -p "$f" "/data/$name"
-                done
-                ls -la /data
-            securityContext:
-              allowPrivilegeEscalation: false
-              readOnlyRootFilesystem: true
-              capabilities: { drop: ["ALL"] }
         containers:
           main:
             image:
@@ -118,16 +95,5 @@ spec:
     persistence:
       data:
         existingClaim: "${VOLSYNC_CLAIM}"
-        advancedMounts:
-          main:
-            main:
-              - path: /data
-            migrate:
-              - path: /data
-      old-data:
-        existingClaim: ca-dmv-data
-        advancedMounts:
-          main:
-            migrate:
-              - path: /old
-                readOnly: true
+        globalMounts:
+          - path: /data
