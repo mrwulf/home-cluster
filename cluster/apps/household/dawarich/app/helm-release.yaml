@@ -41,7 +41,7 @@ spec:
           app:
             image:
               repository: freikin/dawarich
-              tag: 1.24.0
+              tag: 1.25.0
             command:
               - web-entrypoint.sh
             args:
