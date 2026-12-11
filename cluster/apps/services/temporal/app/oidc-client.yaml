@@ -5,6 +5,9 @@ metadata:
   name: temporal
 spec:
   name: Temporal
+  logo:
+    # Not in dashboard-icons; don't retry the template URL.
+    autoGenerate: false
   # Deviation from this repo's PKCE-by-default convention: temporal-ui 2.58.0's
   # OIDC client doesn't send a code_challenge (PKCE support is an open,
   # unmerged PR - temporalio/ui#3492). It's a confidential client (holds a

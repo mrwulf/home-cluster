@@ -5,6 +5,9 @@ metadata:
   name: vaultwarden
 spec:
   name: Vaultwarden
+  logo:
+    # The operator's dark-logo template is off (most -light icons 404); this one exists.
+    darkLogoUrl: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/vaultwarden-light.webp
   launchUrl: https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}/
   callbackUrls:
     - "https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}/identity/connect/oidc-signin"

@@ -5,6 +5,9 @@ metadata:
   name: open-webui
 spec:
   name: Open WebUI
+  logo:
+    # The operator's dark-logo template is off (most -light icons 404); this one exists.
+    darkLogoUrl: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/open-webui-light.webp
   pkceEnabled: true
   launchUrl: https://chat.${SECRET_DOMAIN}/
   callbackUrls:

@@ -5,6 +5,9 @@ metadata:
   name: ca-dmv
 spec:
   name: CA DMV Practice
+  logo:
+    # Not in dashboard-icons; don't retry the template URL.
+    autoGenerate: false
   isPublic: true
   pkceEnabled: true
   launchUrl: https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}/
