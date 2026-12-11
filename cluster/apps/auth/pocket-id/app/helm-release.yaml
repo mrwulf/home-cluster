@@ -10,9 +10,13 @@ spec:
     namespace: flux-system
   install:
     createNamespace: true
+    # The operator chart ships its CRDs in crds/, which Helm never updates on
+    # upgrade; v1 adds CRDs and changes existing ones.
+    crds: CreateReplace
     remediation:
       retries: 5
   upgrade:
+    crds: CreateReplace
     remediation:
       retries: 5
   values:
@@ -45,7 +49,7 @@ spec:
           ui:
             appName: "Home PocketID"
             homePageUrl: "/settings/apps"
-          image: ghcr.io/pocket-id/pocket-id:v2.19.3
+          image: ghcr.io/pocket-id/pocket-id:v3.0.0
           encryptionKey:
             valueFrom:
               secretKeyRef:
@@ -82,11 +86,15 @@ spec:
                 secretKeyRef:
                   name: pocket-id-secret
                   key: MAXMIND_LICENSE_KEY
+          # v3 made the admin config read-only only when asked; the operator no
+          # longer sets this itself. Keep the spec the single source of settings.
+          uiConfigDisabled: true
           emailNotifications:
-            loginNotification: true
-            oneTimeAccessAsAdmin: true
-            oneTimeAccessAsUnauthenticated: true
-            verification: true
+            # Previously on; keeps the email recovery path for passkey-only users.
+            loginCodes: enabled
+            # Not "required": emailsVerified is false below, so non-admin users
+            # could be locked out until they verify.
+            verificationMode: optional
           smtp:
             host: smtp-relay.system.svc.cluster.local
             port: 2525
@@ -106,7 +114,9 @@ spec:
             allowOwnAccountEdit: true
             allowUserSignups: "withToken"
             emailsVerified: false
-            signupDefaultCustomClaims: '[{"key":"immich_role","value":"user"}]'
+            signupDefaultCustomClaims:
+              - key: immich_role
+                value: user
             signupDefaultUserGroupIds:
               - "d6504cb4-24d3-417b-8c57-3ed44ff1b6bc"
           versionCheckDisabled: true
