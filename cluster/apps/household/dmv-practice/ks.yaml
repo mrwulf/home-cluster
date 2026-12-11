@@ -14,6 +14,19 @@ spec:
   path: ./cluster/apps/household/dmv-practice/app
   components:
     - ../../../../templates/volsync/primary
+  # The claim was created from the init template, without the restore dataSourceRef the primary
+  # template adds. That field is immutable, so never re-apply the claim once it exists.
+  patches:
+    - target:
+        kind: PersistentVolumeClaim
+        name: dmv-practice-data
+      patch: |
+        apiVersion: v1
+        kind: PersistentVolumeClaim
+        metadata:
+          name: dmv-practice-data
+          annotations:
+            kustomize.toolkit.fluxcd.io/ssa: IfNotPresent
   prune: true
   sourceRef:
     kind: GitRepository
