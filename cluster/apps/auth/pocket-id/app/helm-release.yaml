@@ -100,6 +100,11 @@ spec:
             port: 2525
             from: pocket-id@${SECRET_DOMAIN}
             tls: none
+          # HA needs Postgres and a non-filesystem fileBackend, both set here.
+          # Pods spread across nodes so a drain or Talos upgrade keeps sign-in up.
+          replicas: 2
+          podDisruptionBudget:
+            enabled: true
           persistence:
             enabled: false
           metrics:
@@ -149,6 +154,14 @@ spec:
               - "2c0f:f248::/32"
           podTemplate:
             spec:
+              topologySpreadConstraints:
+                - maxSkew: 1
+                  topologyKey: kubernetes.io/hostname
+                  whenUnsatisfiable: ScheduleAnyway
+                  labelSelector:
+                    matchLabels:
+                      app.kubernetes.io/name: pocket-id
+                      app.kubernetes.io/instance: pocket-id
               initContainers:
                 - name: init-db
                   image: ghcr.io/home-operations/postgres-init:18.7
