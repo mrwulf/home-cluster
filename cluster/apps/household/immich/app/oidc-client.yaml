@@ -8,6 +8,8 @@ spec:
   launchUrl: https://photos.${SECRET_DOMAIN}/
   isPublic: true
   pkceEnabled: true
+  claimMappingPolicyRef:
+    name: immich
   callbackUrls:
     - app.immich:///oauth-callback
     - https://photos.${SECRET_DOMAIN}/auth/login

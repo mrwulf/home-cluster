@@ -1,0 +1,16 @@
+---
+# immich_role (admin/user) is only released to Immich, not to every client.
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDClaimMappingPolicy
+metadata:
+  name: immich
+spec:
+  inheritBuiltIn: true
+  claimMappings:
+    - claimName: immich_role
+      sourceType: custom_claim
+      sourceValue: immich_role
+      scopes:
+        - profile
+      idToken: true
+      userInfo: true
