@@ -4,6 +4,12 @@ kind: PocketIDUserGroup
 metadata:
   name: admin
 spec:
+  # Immich treats a missing immich_role as a regular user, so only admins need
+  # it. Not set on the users group: members of both groups would hit a
+  # same-key conflict between groups.
+  customClaims:
+    - key: immich_role
+      value: admin
   users:
     userRefs:
       - name: brandon
@@ -13,11 +19,6 @@ kind: PocketIDUserGroup
 metadata:
   name: users
 spec:
-  # Immich role for everyone in this group (and new signups, which land here).
-  # brandon's own user-level claim overrides it with admin.
-  customClaims:
-    - key: immich_role
-      value: user
   users:
     userRefs:
       - name: brandon
