@@ -8,6 +8,9 @@ metadata:
   name: rowboat-web
 spec:
   name: Rowboat Spaces
+  logo:
+    # Not in dashboard-icons; pinned to a commit so the path can't move.
+    logoUrl: https://raw.githubusercontent.com/rowboatlabs/rowboat/51ccd2be2e7a3495b51020ea558850cec2053543/apps/x/apps/main/icons/icon.png
   clientID: rowboat-web
   isPublic: true
   pkceEnabled: true

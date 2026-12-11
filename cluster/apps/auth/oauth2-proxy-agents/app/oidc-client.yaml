@@ -9,6 +9,9 @@ metadata:
   name: oauth2-proxy-agents
 spec:
   name: OAuth2 Proxy (agents)
+  logo:
+    # Same icon as the shared oauth2-proxy client.
+    nameOverride: oauth2-proxy
   clientID: 77c7ae43-41b8-4cbb-b6e2-2d8d8caf9ff0
   accessTokenDurationMinutes: 60
   # Matches OAUTH2_PROXY_COOKIE_EXPIRE in helm-release.yaml (30d).

@@ -22,6 +22,10 @@ spec:
   values:
     operator:
       replicas: 1
+      # Most dashboard-icons have no -light variant, so the dark template only
+      # produced 404s. Pocket ID falls back to the light logo; clients with a
+      # real dark icon set logo.darkLogoUrl explicitly.
+      defaultDarkLogoUrl: ""
       resources:
         limits:
           memory: 128Mi

@@ -5,6 +5,9 @@ metadata:
   name: minio
 spec:
   name: MinIO
+  logo:
+    # The operator's dark-logo template is off (most -light icons 404); this one exists.
+    darkLogoUrl: https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/webp/minio-light.webp
   launchUrl: https://minio.home.${SECRET_DOMAIN}/
   callbackUrls:
     - https://minio.home.${SECRET_DOMAIN}/oauth_callback
