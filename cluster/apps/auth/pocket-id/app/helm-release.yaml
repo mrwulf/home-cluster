@@ -90,11 +90,11 @@ spec:
           # longer sets this itself. Keep the spec the single source of settings.
           uiConfigDisabled: true
           emailNotifications:
-            # Previously on; keeps the email recovery path for passkey-only users.
             loginCodes: enabled
-            # Not "required": emailsVerified is false below, so non-admin users
-            # could be locked out until they verify.
-            verificationMode: optional
+            loginCodesForAdmins: true
+            # Non-admin users must verify their email. emailsVerified stays
+            # false below so addresses only count once actually verified.
+            verificationMode: required
           smtp:
             host: smtp-relay.system.svc.cluster.local
             port: 2525
