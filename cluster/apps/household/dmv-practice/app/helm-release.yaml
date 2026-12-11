@@ -37,7 +37,7 @@ spec:
                 ls -la /old
                 for f in /old/*; do
                   name=$(basename "$f")
-                  case "$name" in ca-dmv.db*) name="dmv-practice.db${name#ca-dmv.db}" ;; esac
+                  case "$name" in ca-dmv.db*) name="dmv-practice.db$${name#ca-dmv.db}" ;; esac
                   cp -p "$f" "/data/$name"
                 done
                 ls -la /data
