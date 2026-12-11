@@ -13,7 +13,7 @@ talosctl = "1.14.8"
 # Testing tools
 flux2 = "2.10.2"
 kubeconform = "0.8.0"
-uv = "0.13.13"
+uv = "0.13.14"
 yamllint = "1.38.0"
 "npm:markdownlint-cli" = "0.50.1"
 "npm:prettier" = "3.10.2"
