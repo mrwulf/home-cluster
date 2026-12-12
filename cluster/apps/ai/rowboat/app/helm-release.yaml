@@ -92,7 +92,7 @@ spec:
               # Built by .github/workflows/rowboat-harbor-image.yaml from
               # .github/rowboat-web (patched for a static OIDC client ID).
               repository: ghcr.io/mrwulf/rowboat-web
-              tag: v1.0.9
+              tag: v1.1.4
             env:
               # Rendered into nginx's CSP and /config.js at start, so the
               # domain stays out of the public image.
