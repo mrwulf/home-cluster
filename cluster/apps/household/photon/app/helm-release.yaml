@@ -1,0 +1,103 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app photon
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  values:
+    defaultPodOptions:
+      securityContext:
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: "OnRootMismatch"
+
+    controllers:
+      photon:
+        # Single RWO volume: the old pod must release it before the new one mounts it
+        strategy: Recreate
+        containers:
+          app:
+            image:
+              repository: rtuszik/photon-docker
+              tag: 2.5.0
+            env:
+              REGION: planet
+              # SEQUENTIAL deletes the old index before downloading the new one, so the
+              # volume only needs room for one copy (PARALLEL would need double)
+              UPDATE_STRATEGY: SEQUENTIAL
+              UPDATE_INTERVAL: 720h
+              ENABLE_METRICS: "TRUE"
+              JAVA_PARAMS: -Xmx4g
+            probes:
+              # The first start downloads and unpacks the planet index, which takes hours
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /status
+                    port: 2322
+                  periodSeconds: 30
+                  timeoutSeconds: 5
+                  failureThreshold: 1000
+              liveness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /status
+                    port: 2322
+                  periodSeconds: 30
+                  timeoutSeconds: 10
+                  failureThreshold: 5
+              readiness:
+                enabled: true
+                custom: true
+                spec:
+                  httpGet:
+                    path: /status
+                    port: 2322
+                  periodSeconds: 15
+                  timeoutSeconds: 10
+            resources:
+              requests:
+                cpu: 200m
+                memory: 6Gi
+              limits:
+                memory: 10Gi
+
+    service:
+      app:
+        controller: photon
+        ports:
+          http:
+            port: 2322
+
+    serviceMonitor:
+      app:
+        serviceName: *app
+        endpoints:
+          - port: http
+            scheme: http
+            path: /metrics
+            interval: 1m
+            scrapeTimeout: 30s
+
+    persistence:
+      data:
+        # Deliberately not the VolSync template (rule 8 deviation): the index is a
+        # re-downloadable public dataset, so backing it up would only waste storage.
+        # Sized for the ~61 GB download plus the ~95 GB unpacked index; ceph-block
+        # allows expansion if the planet index outgrows it.
+        type: persistentVolumeClaim
+        accessMode: ReadWriteOnce
+        size: 200Gi
+        storageClass: ceph-block
+        globalMounts:
+          - path: /photon/data

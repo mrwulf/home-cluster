@@ -1,0 +1,15 @@
+# yaml-language-server: $schema=https://k8s-schemas.bjw-s.dev/grafana.integreatly.org/grafanadashboard_v1beta1.json
+apiVersion: grafana.integreatly.org/v1beta1
+kind: GrafanaDashboard
+metadata:
+  name: photon
+  namespace: monitoring
+spec:
+  instanceSelector:
+    matchLabels:
+      dashboards: grafana
+  # renovate: depName=24901
+  url: https://grafana.com/api/dashboards/24901/revisions/4/download
+  datasources:
+    - inputName: DS_PROMETHEUS
+      datasourceName: Prometheus

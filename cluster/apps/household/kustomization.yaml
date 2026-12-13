@@ -15,6 +15,7 @@ resources:
   - outline/ks.yaml
   - outline/minio-bucket-ks.yaml
   - paperless/ks.yaml
+  - photon/ks.yaml
   - plainspace/ks.yaml
   - postiz/ks.yaml
   - stirling-pdf/ks.yaml
