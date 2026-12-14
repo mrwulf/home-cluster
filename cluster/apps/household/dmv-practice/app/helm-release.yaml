@@ -26,7 +26,7 @@ spec:
           main:
             image:
               repository: ghcr.io/mrwulf/dmv-practice
-              tag: v0.2.0
+              tag: v0.3.0
               pullPolicy: IfNotPresent
             env:
               BASE_URL: https://${GATUS_SUBDOMAIN}.${SECRET_DOMAIN}
