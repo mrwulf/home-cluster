@@ -51,15 +51,45 @@ spec:
               SECURITY_OAUTH2_SCOPES: "openid, profile, email"
               SECURITY_OAUTH2_USEASUSERNAME: preferred_username
               SECURITY_OAUTH2_AUTOCREATEUSER: "true"
+              AIENGINE_ENABLED: "true"
+              AIENGINE_MODE: SELF_HOSTED
+              AIENGINE_URL: http://localhost:5001
+              # Model/RAG settings are pushed to the engine on startup (aiEngine.pushConfigToEngine)
+              AIENGINE_MODELS_PROVIDER: ollama
+              AIENGINE_MODELS_BASEURL: http://ollama.ai.svc.cluster.local:11434/v1
+              AIENGINE_MODELS_SMARTMODEL: qwen3:8b
+              AIENGINE_MODELS_FASTMODEL: qwen3:8b
+              AIENGINE_RAG_EMBEDDINGPROVIDER: ollama
+              AIENGINE_RAG_EMBEDDINGBASEURL: http://ollama.ai.svc.cluster.local:11434/v1
+              AIENGINE_RAG_EMBEDDINGMODEL: nomic-embed-text
             envFrom:
               - secretRef:
                   name: stirling-pdf-oidc-credentials
+              - secretRef:
+                  name: stirling-pdf-engine-credentials
             resources:
               requests:
                 cpu: 50m
                 memory: 1Gi
               limits:
                 memory: 2Gi
+          # Sidecar so the engine shares localhost and the VolSync-backed data volume;
+          # its version must track the stirling-pdf image above.
+          engine:
+            image:
+              repository: ghcr.io/stirling-tools/stirling-engine
+              tag: 3.5.0
+            env:
+              STIRLING_ENGINE_WORKERS: 2
+            envFrom:
+              - secretRef:
+                  name: stirling-pdf-engine-credentials
+            resources:
+              requests:
+                cpu: 50m
+                memory: 512Mi
+              limits:
+                memory: 1Gi
     service:
       main:
         controller: main
@@ -98,3 +128,6 @@ spec:
                 path: /customFiles
               - subPath: storage
                 path: /storage
+            engine:
+              - subPath: engine-data
+                path: /app/engine/data

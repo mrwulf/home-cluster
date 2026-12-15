@@ -4,3 +4,4 @@ kind: Kustomization
 resources:
   - helm-release.yaml
   - oidc-client.yaml
+  - engine-secret.sops.yaml
