@@ -78,7 +78,7 @@ spec:
           engine:
             image:
               repository: ghcr.io/stirling-tools/stirling-engine
-              tag: 3.5.0
+              tag: 3.6.1
             env:
               STIRLING_ENGINE_WORKERS: 2
             envFrom:
