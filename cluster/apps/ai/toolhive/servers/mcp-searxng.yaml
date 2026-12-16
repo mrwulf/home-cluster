@@ -7,7 +7,7 @@ spec:
   groupRef:
     name: toolhive-servers
   # renovate: depName=docker.io/isokoliuk/mcp-searxng datasource=docker
-  image: docker.io/isokoliuk/mcp-searxng:2.13.0@sha256:c1a5461549520f2c30d43fe23298898cf047221d7f25b1284609750bd7dacc4f
+  image: docker.io/isokoliuk/mcp-searxng:2.14.0@sha256:46d135a88fde394d39beb562b944435551d4fa288b41ab164c57ce22e5cbe4ce
   transport: stdio
   proxyMode: streamable-http
   proxyPort: 8080
