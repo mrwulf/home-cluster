@@ -59,7 +59,7 @@ spec:
           main:
             image:
               repository: ghcr.io/gitroomhq/postiz-app
-              tag: v2.26.4
+              tag: v2.28.0
             envFrom:
               - secretRef:
                   name: *app
