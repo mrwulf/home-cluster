@@ -69,6 +69,11 @@ spec:
               OIDC_SCOPE: "openid email profile groups"
               OIDC_ADMIN_CLAIM: "groups"
               OIDC_ADMIN_VALUE: "admin"
+              # Booking mail import: mail arrives through n8n's signed webhook relay as one
+              # household address, so the template only has to be well-formed - nothing is
+              # ever sent to it. See docs/tripit_replacement.md.
+              MAIL_INGEST_TRANSPORT: webhook
+              MAIL_INGEST_ADDRESS_TEMPLATE: "plans+{token}@${SECRET_DOMAIN}"
             envFrom:
               - secretRef:
                   name: trek-secret
