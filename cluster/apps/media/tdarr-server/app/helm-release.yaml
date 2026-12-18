@@ -38,7 +38,7 @@ spec:
           main:
             image:
               repository: ghcr.io/haveagitgat/tdarr
-              tag: 3.13.00
+              tag: 3.14.00
             env:
               PUID: 568
               PGID: 568
