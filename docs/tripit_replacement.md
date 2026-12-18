@@ -260,6 +260,7 @@ Every arrow can lag independently, and the sync CronJob runs on its own 15-minut
 - [x] Forward-note trip suggestion (LLM reads the forwarder's own plain-language note) to override automatic trip matching
 - [x] Trip title shown alongside the trip link in every notification email
 - [x] Every forwarded email is saved as a `.eml` document on its trip (`upload_trip_file`, linked to the created booking, one copy per email), even when the booking itself fails
+- [x] Numeric slash dates (`3/1/2027`) are settled from evidence in the email itself and rewritten to ISO before the LLM sees them; the prompt carries a tie-break rule for the rest
 - [x] Duplicate detection: exact confirmation match, plus a provider-name-correlated date-overlap fallback
 - [x] Accommodation day-linkage (`assign_place_to_day`) and linked cost tracking
 - [x] Retry-with-backoff on both Ollama and Trek MCP calls

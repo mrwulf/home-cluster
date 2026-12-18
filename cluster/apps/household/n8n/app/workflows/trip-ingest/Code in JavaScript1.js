@@ -22,7 +22,46 @@ const pdfExtractionWarning =
       " attached PDF(s) had no extractable text (likely a scanned image with no text layer) - double-check the extraction below."
     : null
 
-const emailText =
+// Numeric dates like 3/1/2027 read as March 1 or January 3 depending on the
+// sender's locale, and a small model silently defaults to month-first. Settle the
+// order from evidence inside the document itself: any date whose first field
+// exceeds 12 proves day-first, any whose second field does proves month-first.
+// With a verdict, every such date is rewritten to ISO so the model never has to
+// guess. Without one, the text is left alone and a note tells the model the
+// order is unknown (the system prompt says how to break the tie).
+function normalizeNumericDates(text) {
+  const re = /\b(\d{1,2})([\/.-])(\d{1,2})\2((?:19|20)\d{2})\b/g
+  let dayFirst = false
+  let monthFirst = false
+  let found = false
+  for (const m of text.matchAll(re)) {
+    found = true
+    if (Number(m[1]) > 12) dayFirst = true
+    if (Number(m[3]) > 12) monthFirst = true
+  }
+  if (!found) return text
+  if (dayFirst === monthFirst) {
+    const ambiguous = dayFirst
+      ? "dates in this document are inconsistent about day/month order"
+      : "numeric dates in this document (e.g. 3/1/2027) do not say whether the day or the month comes first"
+    return (
+      "[Note: " +
+      ambiguous +
+      "; resolve using the rules for ambiguous numeric dates.]\n\n" +
+      text
+    )
+  }
+  const pad = function (n) {
+    return String(n).padStart(2, "0")
+  }
+  return text.replace(re, function (_, a, _sep, b, year) {
+    const day = dayFirst ? a : b
+    const month = dayFirst ? b : a
+    return year + "-" + pad(month) + "-" + pad(day)
+  })
+}
+
+const emailTextRaw =
   "From: " +
   (item.mimeFrom || "") +
   "\nSubject: " +
@@ -32,8 +71,9 @@ const emailText =
   (pdfText
     ? "\n\n--- Attached PDF itinerary (text extract) ---\n" + pdfText
     : "")
+const emailText = normalizeNumericDates(emailTextRaw)
 const systemPrompt =
-  'You extract structured travel booking data from an email, optionally with an attached PDF itinerary appended after it. Return null for any field not present in the source - never invent data.\n\nbooking_type classification, in order of precedence:\n- flight: has an airline name, a flight number, or a departure/arrival airport.\n- lodging: has a hotel, resort, Airbnb, or check-in/check-out date - even if it also mentions a city or airport nearby.\n- cruise: a cruise line booking (Royal Caribbean, Carnival, etc), usually multi-day with several ports of call.\n- rental_car: a car rental agency (Hertz, Avis, Enterprise, etc).\n- transit: ground or short-hop water transport between cities that is NOT a flight, rental car, or cruise - train, bus, ferry.\n- restaurant: a dining reservation.\n- activity: a tour, ticket, or event booking.\n- general: anything else, including newsletters and emails with no booking details.\n\nIATA or station codes go in the _code fields; the human-readable name goes in the _name fields. For lodging, destination_name/destination_code refer to the hotel\'s city, not the hotel itself - the hotel name goes in provider_name. Dates must be ISO-8601 (YYYY-MM-DDTHH:mm:ss) when a date is present in the source; if only a date with no time is given, use T00:00:00. If a year is not stated, infer it from context (e.g. a date later than any date already mentioned) rather than defaulting to the current year.\n\nFor lodging bookings, capture any room type, bed configuration, or smoking preference mentioned in the source (e.g. "2 Queen Beds, Non-Smoking") in the notes field - never invent one if it is not stated.\n\nFor cruise bookings: start_datetime/end_datetime are the embarkation/disembarkation date and time. Populate the stops array with every port of call in visit order, including embarkation and disembarkation as the first and last entries - skip pure sea/cruising days that have no port. Each stop needs a name and a date (YYYY-MM-DD). For all other booking types, leave stops empty.\n\ntotal_amount is the single total amount actually charged or due for this booking (the number next to "Total", "Amount Charged", "Grand Total", or similar) - never a per-night/per-person rate, a subtotal before taxes/fees, a "starting from" marketing price, or a loyalty-points value. Leave it null if no total is stated. currency is the ISO-4217 3-letter code for that amount, inferred from a currency symbol or code in the source ($/USD, €/EUR, £/GBP, etc) - null if total_amount is null or the currency cannot be determined.\n\nflight_number is the airline\'s own flight number(s) for a flight booking (e.g. "6550"; for a multi-leg itinerary list each leg\'s number in order joined by " / ", e.g. "6550 / 3245") - null for every other booking_type.\n\nWhen more than one reference number appears in the source (e.g. both an airline confirmation code and a travel agency/OTA itinerary number), confirmation_code is the airline or provider\'s own confirmation code, never the agency\'s itinerary number - mention any additional itinerary/booking number in notes instead of discarding it.\n\npassenger_names is every traveler explicitly named in the booking (e.g. "Passenger: Jane Doe", a list of travelers on a multi-person itinerary) - an empty array if no name is stated, never invent one.'
+  'You extract structured travel booking data from an email, optionally with an attached PDF itinerary appended after it. Return null for any field not present in the source - never invent data.\n\nbooking_type classification, in order of precedence:\n- flight: has an airline name, a flight number, or a departure/arrival airport.\n- lodging: has a hotel, resort, Airbnb, or check-in/check-out date - even if it also mentions a city or airport nearby.\n- cruise: a cruise line booking (Royal Caribbean, Carnival, etc), usually multi-day with several ports of call.\n- rental_car: a car rental agency (Hertz, Avis, Enterprise, etc).\n- transit: ground or short-hop water transport between cities that is NOT a flight, rental car, or cruise - train, bus, ferry.\n- restaurant: a dining reservation.\n- activity: a tour, ticket, or event booking.\n- general: anything else, including newsletters and emails with no booking details.\n\nIATA or station codes go in the _code fields; the human-readable name goes in the _name fields. For lodging, destination_name/destination_code refer to the hotel\'s city, not the hotel itself - the hotel name goes in provider_name. Dates must be ISO-8601 (YYYY-MM-DDTHH:mm:ss) when a date is present in the source; if only a date with no time is given, use T00:00:00. If a year is not stated, infer it from context (e.g. a date later than any date already mentioned) rather than defaulting to the current year. Numeric dates with a slash, dot or dash (e.g. 3/1/2027) are ambiguous between day-first and month-first: when the document shows which order it uses (a date whose first or second number is above 12, or a month printed as a word elsewhere), use that order for every such date; otherwise use day-first when the booking is outside the United States and month-first when it is inside, judging by the currency, address, phone country code and language; as a final check the stay or trip must not start before the date the email was sent.\n\nFor lodging bookings, capture any room type, bed configuration, or smoking preference mentioned in the source (e.g. "2 Queen Beds, Non-Smoking") in the notes field - never invent one if it is not stated.\n\nFor cruise bookings: start_datetime/end_datetime are the embarkation/disembarkation date and time. Populate the stops array with every port of call in visit order, including embarkation and disembarkation as the first and last entries - skip pure sea/cruising days that have no port. Each stop needs a name and a date (YYYY-MM-DD). For all other booking types, leave stops empty.\n\ntotal_amount is the single total amount actually charged or due for this booking (the number next to "Total", "Amount Charged", "Grand Total", or similar) - never a per-night/per-person rate, a subtotal before taxes/fees, a "starting from" marketing price, or a loyalty-points value. Leave it null if no total is stated. currency is the ISO-4217 3-letter code for that amount, inferred from a currency symbol or code in the source ($/USD, €/EUR, £/GBP, etc) - null if total_amount is null or the currency cannot be determined.\n\nflight_number is the airline\'s own flight number(s) for a flight booking (e.g. "6550"; for a multi-leg itinerary list each leg\'s number in order joined by " / ", e.g. "6550 / 3245") - null for every other booking_type.\n\nWhen more than one reference number appears in the source (e.g. both an airline confirmation code and a travel agency/OTA itinerary number), confirmation_code is the airline or provider\'s own confirmation code, never the agency\'s itinerary number - mention any additional itinerary/booking number in notes instead of discarding it.\n\npassenger_names is every traveler explicitly named in the booking (e.g. "Passenger: Jane Doe", a list of travelers on a multi-person itinerary) - an empty array if no name is stated, never invent one.'
 // Flight-specific rules live in their own block (rather than inline above) so the
 // per-leg contract is easy to find. Without it a 4B model collapses a round trip
 // into ONE booking (outbound departure -> return arrival), which is how the first
