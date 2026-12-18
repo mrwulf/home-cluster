@@ -272,6 +272,8 @@ let costError = null
 let costPlan = null
 let memberAddWarning = null
 let travelerWarning = null
+let documentWarning = null
+let trekSessionId = null
 let resolvedTravelerIds = []
 let tripSuggestionWarning = null
 const forwardNote = extractForwardNote(item.bodyPreview)
@@ -285,6 +287,7 @@ if (!extractionError) {
     })
     const sessionId =
       initRes.headers["mcp-session-id"] || initRes.headers["Mcp-Session-Id"]
+    trekSessionId = sessionId
 
     const tripsData = await mcpTool(sessionId, "list_trips", {})
     const trips = tripsData.trips || []
@@ -1157,6 +1160,54 @@ if (!extractionError) {
   } catch (e) {
     trekError = e.message || String(e)
   }
+
+  // Every forwarded email is kept on the trip it landed in as a document, so the
+  // original (with its PDFs and fine print) stays referenceable after the booking
+  // is created. A separate step from booking creation: a failed booking whose
+  // trip is known should still leave the email behind, and a failed upload must
+  // never turn a created booking into an error.
+  if (tripId && trekSessionId && item.rawEmailBase64) {
+    try {
+      const subjectSlug = String(item.subject || "email")
+        .toLowerCase()
+        .replace(/^(?:(?:fwd?|re):\s*)+/, "")
+        .replace(/[^a-z0-9]+/g, "-")
+        .replace(/^-+|-+$/g, "")
+        .slice(0, 80)
+      const filename =
+        new Date().toISOString().slice(0, 10) +
+        "-" +
+        (subjectSlug || "email") +
+        ".eml"
+      // A multi-booking email reaches this step once per booking; keep one copy.
+      const existing = await mcpTool(trekSessionId, "list_trip_files", {
+        tripId: tripId,
+      })
+      const alreadyFiled = (existing.files || []).some(function (f) {
+        return Object.keys(f).some(function (k) {
+          return f[k] === filename
+        })
+      })
+      if (!alreadyFiled) {
+        const uploadArgs = {
+          tripId: tripId,
+          filename: filename,
+          content: item.rawEmailBase64,
+          description: "Forwarded booking email",
+        }
+        const reservationId =
+          createdBooking &&
+          createdBooking.reservation &&
+          createdBooking.reservation.id
+        if (reservationId) uploadArgs.reservation_id = reservationId
+        await mcpTool(trekSessionId, "upload_trip_file", uploadArgs)
+      }
+    } catch (e) {
+      documentWarning =
+        "Could not save the email as a trip document: " +
+        (e.message || String(e))
+    }
+  }
 }
 
 const execRef =
@@ -1177,6 +1228,9 @@ const memberAddWarningLine = memberAddWarning
   : ""
 const travelerWarningLine = travelerWarning
   ? "\n\nWarning: " + travelerWarning
+  : ""
+const documentWarningLine = documentWarning
+  ? "\n\nWarning: " + documentWarning
   : ""
 const tripSuggestionWarningLine = tripSuggestionWarning
   ? "\n\nWarning: " + tripSuggestionWarning
@@ -1223,6 +1277,7 @@ if (extractionError) {
     "Confirmation: " +
     (ex.confirmation_code || "n/a") +
     (pdfExtractionWarning ? "\n\nWarning: " + pdfExtractionWarning : "") +
+    documentWarningLine +
     "\n\nRef: " +
     execRef
 } else if (isDuplicate) {
@@ -1258,6 +1313,7 @@ if (extractionError) {
     (ex.confirmation_code || "n/a") +
     (pdfExtractionWarning ? "\n\nWarning: " + pdfExtractionWarning : "") +
     tripSuggestionWarningLine +
+    documentWarningLine +
     "\n\nRef: " +
     execRef
 } else {
@@ -1284,6 +1340,7 @@ if (extractionError) {
     memberAddWarningLine +
     travelerWarningLine +
     tripSuggestionWarningLine +
+    documentWarningLine +
     "\n\nRef: " +
     execRef
 }
@@ -1306,6 +1363,7 @@ return {
     trekTravelerWarning: travelerWarning,
     trekMemberAddWarning: memberAddWarning,
     trekError: trekError,
+    trekDocumentWarning: documentWarning,
     extractionError: extractionError,
     notifySubject: notifySubject,
     notifyText: notifyText,
