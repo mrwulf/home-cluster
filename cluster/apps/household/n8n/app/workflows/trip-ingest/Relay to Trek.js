@@ -39,7 +39,14 @@ if (!secret || !recipient || !item.rawEmailBase64) {
   return done({ relayError: "Relay is missing " + missing })
 }
 
-const raw = Buffer.from(item.rawEmailBase64, "base64")
+// Code nodes run in n8n's task runner, which proxies helpers.httpRequest over JSON:
+// a Buffer body arrives mangled (verified live: 57 bytes became 227) while a string
+// arrives byte-for-byte. So the mail goes out as a UTF-8 string, and the signature
+// is computed over exactly the bytes that string encodes to. Mail is overwhelmingly
+// 7-bit, quoted-printable or base64; a stray non-UTF-8 byte is replaced rather than
+// corrupting the signature.
+const bodyText = Buffer.from(item.rawEmailBase64, "base64").toString("utf-8")
+const raw = Buffer.from(bodyText, "utf-8")
 
 async function post() {
   const timestamp = String(Math.floor(Date.now() / 1000))
@@ -60,7 +67,7 @@ async function post() {
       "X-Forwarded-Proto": "https",
       Host: "${TREK_SUBDOMAIN}.${SECRET_DOMAIN}",
     },
-    body: raw,
+    body: bodyText,
     json: false,
     returnFullResponse: true,
     ignoreHttpStatusCode: true,
