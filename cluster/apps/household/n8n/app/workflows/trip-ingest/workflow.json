@@ -25,7 +25,7 @@
       "typeVersion": 2,
       "position": [260, 0],
       "id": "a189731b-ec16-4ff5-8897-87a0d19f8dc3",
-      "name": "Code in JavaScript"
+      "name": "Authenticate"
     },
     {
       "parameters": {
@@ -90,20 +90,19 @@
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1560, -150],
-      "id": "bf507c2e-2ab2-4c01-9e45-7fbfdcf5aa4b",
-      "name": "Code in JavaScript1"
+      "position": [1040, -150],
+      "id": "7a1c0b52-6d3e-4f08-9c41-2b5e8d7f1a30",
+      "name": "Relay to Trek"
     },
     {
       "parameters": {
-        "jsCode": "",
-        "mode": "runOnceForEachItem"
+        "jsCode": ""
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
-      "position": [1820, -150],
-      "id": "c1a2e3f4-1111-4444-8888-aaaabbbbcccc",
-      "name": "Trek Resolve"
+      "position": [1300, -150],
+      "id": "3e9d4a17-85b2-4c6f-a0d3-91f4c2e7b568",
+      "name": "Resolve Bookings"
     },
     {
       "parameters": {
@@ -116,7 +115,7 @@
       },
       "type": "n8n-nodes-base.emailSend",
       "typeVersion": 2.1,
-      "position": [2080, -150],
+      "position": [1560, -150],
       "id": "d2b3f4a5-2222-5555-9999-bbbbccccdddd",
       "name": "Notify",
       "credentials": {
@@ -130,30 +129,6 @@
       "waitBetweenTries": 5000,
       "onError": "continueRegularOutput",
       "webhookId": "27e5ee0b-9c61-4246-b5f5-8ada2ab94567"
-    },
-    {
-      "parameters": {
-        "operation": "pdf",
-        "binaryPropertyName": "attachment",
-        "options": {}
-      },
-      "type": "n8n-nodes-base.extractFromFile",
-      "typeVersion": 1,
-      "position": [1040, -150],
-      "id": "e5f6a7b8-3333-6666-aaaa-ccccddddeeee",
-      "name": "Extract PDF Text",
-      "onError": "continueRegularOutput"
-    },
-    {
-      "parameters": {
-        "jsCode": ""
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [1300, -150],
-      "id": "e9c96308-0b7d-4993-8f14-5508eda6a1ea",
-      "name": "Kitinerary Extract",
-      "onError": "continueRegularOutput"
     }
   ],
   "connections": {
@@ -161,14 +136,14 @@
       "main": [
         [
           {
-            "node": "Code in JavaScript",
+            "node": "Authenticate",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Code in JavaScript": {
+    "Authenticate": {
       "main": [
         [
           {
@@ -197,55 +172,33 @@
         ]
       ]
     },
-    "Code in JavaScript1": {
-      "main": [
-        [
-          {
-            "node": "Trek Resolve",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Trek Resolve": {
-      "main": [
-        [
-          {
-            "node": "Notify",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Extract PDF Text": {
-      "main": [
-        [
-          {
-            "node": "Kitinerary Extract",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Respond Success": {
       "main": [
         [
           {
-            "node": "Extract PDF Text",
+            "node": "Relay to Trek",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Kitinerary Extract": {
+    "Relay to Trek": {
       "main": [
         [
           {
-            "node": "Code in JavaScript1",
+            "node": "Resolve Bookings",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Resolve Bookings": {
+      "main": [
+        [
+          {
+            "node": "Notify",
             "type": "main",
             "index": 0
           }
