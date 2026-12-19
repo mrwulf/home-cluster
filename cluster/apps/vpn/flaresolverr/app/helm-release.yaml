@@ -19,12 +19,14 @@ spec:
   uninstall:
     keepHistory: false
   values:
+    defaultPodOptions:
+      annotations:
+        setGateway: "true"
     controllers:
       main:
         strategy: RollingUpdate
         annotations:
           reloader.stakater.com/auto: "true"
-          # setGateway: "true"
         pod:
           affinity:
             podAffinity:
