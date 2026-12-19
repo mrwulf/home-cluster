@@ -145,8 +145,11 @@ spec:
       value: "10.0.10.20"
 ```
 
-- **Unified Gateway**: Consolidates standard and high-bandwidth services (`plex`,
-  `photos`, `backups`, `docs`, `sp`, `id`, `nb`, etc.) under a single Gateway.
+- **Unified Gateway**: Consolidates standard services (`docs`, `sp`, `id`, etc.) under a
+  single Gateway. Services that need raw TCP, large sustained transfers or long-lived gRPC
+  streams (`plex`, `photos`, `backups`, and the NetBird control plane `nb`) attach to
+  `external-gateway-vps` instead, so clients reach them on the VPS endpoints and not through
+  the Cloudflare proxy, which cuts the NetBird management and signal streams about every 2 minutes.
 - **Dynamic Ingress Resolution**: `external-dns.kubernetes.io/target: "fast-lb.${SECRET_DOMAIN}"` (tunnel primary; apps on `external-gateway-vps` use `ingress-lb.${SECRET_DOMAIN}`, VPS primary)
   instructs `external-dns` to publish all attached `HTTPRoute` hostnames as
   CNAME records pointing to `fast-lb.${SECRET_DOMAIN}` (or `ingress-lb.${SECRET_DOMAIN}`).
