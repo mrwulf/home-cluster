@@ -42,6 +42,7 @@ spec:
               SMTP_FROM_NAME: meals@${SECRET_DOMAIN}
               SMTP_AUTH_STRATEGY: none
               SMTP_FROM_EMAIL: meals@${SECRET_DOMAIN}
+              SCRAPER_FLARESOLVERR_URL: http://flaresolverr.vpn.svc.cluster.local:80
               TOKEN_TIME: 720
               MEALIE_TRUSTED_PROXIES: "10.244.0.0/16"
               MEALIE_FORWARDED_ALLOW_IPS: "10.244.0.0/16"

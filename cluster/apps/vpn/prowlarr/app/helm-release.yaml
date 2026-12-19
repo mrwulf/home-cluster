@@ -11,6 +11,8 @@ spec:
   values:
     defaultPodOptions:
       automountServiceAccountToken: false
+      annotations:
+        setGateway: "true"
       securityContext:
         runAsUser: 568
         runAsGroup: 568
