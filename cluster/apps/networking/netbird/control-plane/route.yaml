@@ -5,20 +5,20 @@ metadata:
   name: netbird-control-plane
   namespace: networking
   annotations:
-    # Default (Cloudflare-proxied) path, same as every other app on external-gateway.
-    # Previously pinned to external-gateway-vps because Cloudflare's proxy only passes
-    # gRPC (management sync, signal exchange) through correctly with the account-level
-    # gRPC toggle enabled - confirmed on in the dashboard (Network settings) 2026-09-01.
-    # If clients start disconnecting while the control plane still reports them
-    # connected, that's the known gRPC-streaming-through-proxy failure mode - revert
-    # parentRefs to external-gateway-vps and restore cloudflare-proxied: "false".
+    # VPS-primary: must NOT be proxied, or Cloudflare's edge intercepts this instead of
+    # the VPS (see external-dns's --cloudflare-proxied default). Clients must reach the
+    # control plane directly on the VPS endpoints; the Cloudflare proxy cuts the long-lived
+    # gRPC streams (management Sync, signal ConnectStream) every ~2 minutes.
+    external-dns.kubernetes.io/cloudflare-proxied: "false"
     gatus.io/enabled: "true"
     gatus.io/endpoint: |
       group: networking
       path: /
 spec:
   parentRefs:
-    - name: external-gateway
+    # gRPC streams need the VPS-primary gateway, not the Cloudflare-Tunnel-primary default
+    # (see cluster/apps/networking/traefik/external/gateway-vps.yaml).
+    - name: external-gateway-vps
       namespace: networking
   hostnames:
     - "nb.${SECRET_DOMAIN}"
