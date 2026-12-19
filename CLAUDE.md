@@ -138,6 +138,12 @@ talos/                       # patches/, schematic.yaml, talenv.yaml, talsecret.
   Middlewares live in `networking` and are copied into other namespaces by the Kyverno policy [sync-middlewares.yaml](cluster/apps/system/kyverno/policies/sync-middlewares.yaml).
   If you reference a middleware in a namespace that doesn't yet receive it, add that namespace (or a new clone rule) to that policy.
 
+### Apps in the `vpn` namespace
+
+Egress through the VPN is opt-in per pod: pod-gateway's `gatewayDefault` is `false`, so the `routed-gateway` namespace label alone does nothing.
+Any app added to `cluster/apps/vpn/` that should leave via the VPN must set `setGateway: "true"` in `defaultPodOptions.annotations` (see [qbittorrent](cluster/apps/vpn/qbittorrent/app/helmrelease.yaml)).
+An annotation on `controllers.*.annotations` lands on the Deployment and is ignored. Verify with `kubectl -n vpn exec deploy/<app> -- curl -s ifconfig.me` — it must not return the home IP.
+
 ### Monitoring an app
 
 - Metrics: add a `ServiceMonitor` (prometheus-operator CRD) selecting the app's Service and port; no special labels are required for discovery.
