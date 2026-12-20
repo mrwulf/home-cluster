@@ -50,6 +50,7 @@
 - **[docs/tdarr_optimization_guide.md](docs/tdarr_optimization_guide.md)**: Hardware-accelerated media transcoding (Intel QuickSync / i915 GPU parameters and HandBrake/FFmpeg presets).
 - **[docs/renovate_self_hosting.md](docs/renovate_self_hosting.md)**: Self-hosted Renovate runner setup, schedules, and regex managers.
 - **[docs/tor_ingress_egress_notes.md](docs/tor_ingress_egress_notes.md)**: Tor onion services and private ingress/egress configurations.
+- **[docs/agent_memory.md](docs/agent_memory.md)**: How agents share long-term memory through the Obsidian vault MCP, why writes go only under `AI/`, and the instructions snippet to give other agents.
 
 ## Operational & Maintenance Procedures
 
