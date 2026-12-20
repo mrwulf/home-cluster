@@ -16,6 +16,14 @@ Remove an entry once the underlying issue is resolved and the real fix is applie
   a release carries one. The runtime has not been proposed upstream yet.
   Checked 2026-11-25.
 
+- **basic-memory must never mount the live Obsidian vault** (`cluster/apps/ai/obsidian-vault/`).
+  It adds a `permalink:` to every note it indexes (no setting disables it in 1.1.0) and re-serializes
+  some frontmatter, and LiveSync replicates those rewrites to every device. It indexes a disposable
+  copy under `/state/mirror` instead; only that copy's `AI/` folder is copied back. Also: if an init
+  container hangs, Helm's `rollback` upgrade strategy reinstates the previous release, which for this
+  app was the whole-vault one. Revisit when basic-memory can leave frontmatter alone.
+  Checked 2026-12-20.
+
 - **Cloudflare Terraform provider pinned at `5.25.0`** (`cluster/apps/networking/ingress-vps/{eu,us}/.terraform.lock.hcl`).
   `5.26.0` regresses `modified_on` planning on `cloudflare_dns_record` updates, causing
   `Provider produced inconsistent result after apply` (other projects report it failing _every_
