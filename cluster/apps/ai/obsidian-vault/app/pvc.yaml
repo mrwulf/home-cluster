@@ -1,0 +1,17 @@
+---
+# basic-memory's config, SQLite index and embedding-model cache, and the
+# LiveSync CLI's local database and settings. All of it rebuilds from the vault
+# and CouchDB, so it has no VolSync backup; the cost of losing it is a re-fetch
+# and a re-index on the next start. The vault itself is the VolSync-backed
+# `obsidian-vault` claim.
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: obsidian-vault-state
+spec:
+  accessModes:
+    - ReadWriteOnce
+  storageClassName: ceph-block
+  resources:
+    requests:
+      storage: 5Gi

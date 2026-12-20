@@ -67,16 +67,21 @@ For AI frameworks running directly inside the Kubernetes cluster (e.g., **Open W
 
 ## Active MCP Tool Inventory
 
-| Server Name              | Purpose                                                                                  | Credentials Source          |
-| :----------------------- | :--------------------------------------------------------------------------------------- | :-------------------------- |
-| **`mcp-kubernetes`**     | Pod logs, crashes, events, resource status                                               | Cluster RBAC                |
-| **`mcp-github`**         | GitHub PRs, issues & workflow status                                                     | `mcp-github-secret`         |
-| **`mcp-memory`**         | Persistent AI knowledge graph storage                                                    | In-Memory / PVC             |
-| **`mcp-flux`**           | Flux GitOps reconciliation & drift auditing                                              | `mcp-flux` RBAC             |
-| **`mcp-home-assistant`** | Home Assistant IoT entity & automation control                                           | `mcp-home-assistant-secret` |
-| **`mcp-arr-stack`**      | Sonarr, Radarr, Prowlarr management                                                      | Flux Secrets / Env          |
-| **`mcp-pullmd`**         | Convert any URL to clean Markdown                                                        | None (unauthenticated core) |
-| **`mcp-kitinerary`**     | Extract schema.org Reservation JSON-LD from travel confirmation emails/PDFs/pkpass files | None (no network egress)    |
+| Server Name              | Purpose                                                                                  | Credentials Source                    |
+| :----------------------- | :--------------------------------------------------------------------------------------- | :------------------------------------ |
+| **`mcp-kubernetes`**     | Pod logs, crashes, events, resource status                                               | Cluster RBAC                          |
+| **`mcp-github`**         | GitHub PRs, issues & workflow status                                                     | `mcp-github-secret`                   |
+| **`mcp-obsidian-vault`** | Search, read and write the Obsidian vault as linked Markdown notes (basic-memory)        | `obsidian-vault` (LiveSync Setup URI) |
+| **`mcp-flux`**           | Flux GitOps reconciliation & drift auditing                                              | `mcp-flux` RBAC                       |
+| **`mcp-home-assistant`** | Home Assistant IoT entity & automation control                                           | `mcp-home-assistant-secret`           |
+| **`mcp-arr-stack`**      | Sonarr, Radarr, Prowlarr management                                                      | Flux Secrets / Env                    |
+| **`mcp-pullmd`**         | Convert any URL to clean Markdown                                                        | None (unauthenticated core)           |
+| **`mcp-kitinerary`**     | Extract schema.org Reservation JSON-LD from travel confirmation emails/PDFs/pkpass files | None (no network egress)              |
+
+`mcp-obsidian-vault` is not an operator-managed pod: an `MCPServerEntry` points the gateway at the `obsidian-vault` app ([`../obsidian-vault/`](../obsidian-vault/)).
+That app runs the headless Self-hosted LiveSync client and [basic-memory](https://github.com/basicmachines-co/basic-memory) side by side on one volume,
+so the vault's Markdown files stay in sync with `obsidian-couchdb` and the server can search and edit them. Its credentials come from a LiveSync Setup URI
+stored in the Bitwarden item `Obsidian LiveSync Agent` (`setup-uri`, `setup-passphrase`).
 
 ---
 

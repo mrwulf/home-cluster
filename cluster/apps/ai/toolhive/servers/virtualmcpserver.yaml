@@ -15,7 +15,7 @@ spec:
         priorityOrder:
           - mcp-kubernetes
           - mcp-github
-          - mcp-memory
+          - mcp-obsidian-vault
           - mcp-flux
           - mcp-home-assistant
           - mcp-arr-stack
