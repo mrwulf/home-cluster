@@ -21,12 +21,17 @@ Paste this into the agent's instructions file (`CLAUDE.md`, `AGENTS.md`, or the 
 
 You have a long-term memory through the `mcp-obsidian-vault` MCP tools.
 
-- Before starting a task, search it for earlier decisions, known dead ends, and context on the system you are about to change.
-- After finishing, save durable findings as a note: a root cause, a non-obvious constraint, or a decision and its reason.
-  Do not save what the repo or git history already records.
-- Write notes only under the `AI/` folder, for example `AI/<project>/<topic>`. Notes written anywhere else are lost.
-- Never put secrets, tokens, or personal data in a note. The vault syncs to personal devices.
-- Search before writing, and update an existing note rather than creating a duplicate.
+- Before starting a task, search it for earlier decisions, known dead ends,
+  and context on the system you are about to change.
+- After finishing, save durable findings as a note: a root cause, a
+  non-obvious constraint, or a decision and its reason. Do not save what the
+  repo or git history already records.
+- Write notes only under the `AI/` folder, for example `AI/<project>/<topic>`.
+  Notes written anywhere else are lost.
+- Never put secrets, tokens, or personal data in a note. The vault syncs to
+  personal devices.
+- Search before writing, and update an existing note rather than creating a
+  duplicate.
 ```
 
 ## Checking it works
