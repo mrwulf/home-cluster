@@ -37,12 +37,27 @@ spec:
             args:
               - |
                 settings=/state/livesync/settings.json
+                B="livesync-cli --settings $settings --vault /vault"
                 if [ ! -e /state/livesync/.seeded ]; then
+                  rm -rf /state/livesync
                   mkdir -p /state/livesync
                   livesync-cli init-settings "$settings"
-                  printf '%s\n' "$SETUP_PASSPHRASE" \
-                    | livesync-cli --settings "$settings" --vault /vault --write-settings setup "$SETUP_URI"
-                  livesync-cli --settings "$settings" --vault /vault --force fetch-fast
+                  printf '%s\n' "$SETUP_PASSPHRASE" | $B --write-settings setup "$SETUP_URI"
+                  # The Setup URI comes from a phone: its database suffix is an Android
+                  # path, which is not a usable directory name here.
+                  node -e '
+                    const fs = require("fs"), f = process.argv[1];
+                    const s = JSON.parse(fs.readFileSync(f));
+                    s.additionalSuffixOfDatabaseName = "headless";
+                    fs.writeFileSync(f, JSON.stringify(s, null, 2));
+                  ' "$settings"
+                  # And it names the public hostname, which this pod's network policy keeps
+                  # it from reaching. Use the in-cluster Service.
+                  id=$($B remote-ls | grep -o 'remote-[a-z0-9-]*' | head -1)
+                  uri=$($B remote-export "$id" | grep '^sls+' \
+                    | sed -E 's#^sls\+https://([^@]+@)[^/]+/#sls+http://\1obsidian-couchdb.databases.svc.cluster.local:5984/#')
+                  $B --write-settings remote-set "$id" "$uri"
+                  $B --force fetch-fast
                   touch /state/livesync/.seeded
                 fi
             env:
