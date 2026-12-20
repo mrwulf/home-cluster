@@ -1,5 +1,5 @@
 ---
-# This pod holds the whole Obsidian vault, and basic-memory asks for no login,
+# This pod holds the whole Obsidian vault and basic-memory asks for no login,
 # so only the ToolHive gateway can reach it. It reaches only DNS, the vault's
 # CouchDB, and public HTTPS (the first start downloads basic-memory's embedding
 # model).
