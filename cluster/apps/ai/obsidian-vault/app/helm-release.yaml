@@ -214,7 +214,7 @@ spec:
               (cd "$mirror" && find . -type f -name '*.md' -not -path './AI/*' -print | while IFS= read -r f; do
                 [ -e "$vault/$f" ] || rm -f "$mirror/$f"
               done)
-              # Plain $1: Flux would substitute a ${...} form with an empty string.
+              # Plain $1: Flux postBuild blanks the braced default form of it.
               [ "$1" = once ] && exit 0
               sleep 60
             done
