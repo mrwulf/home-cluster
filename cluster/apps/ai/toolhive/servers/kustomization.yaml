@@ -8,7 +8,7 @@ resources:
   - ./mcpgroup.yaml
   - ./mcp-kubernetes.yaml
   - ./mcp-github.yaml
-  - ./mcp-memory.yaml
+  - ./mcp-obsidian-vault.yaml
   - ./mcp-flux.yaml
   - ./mcp-home-assistant.yaml
   - ./mcp-arr-stack.yaml

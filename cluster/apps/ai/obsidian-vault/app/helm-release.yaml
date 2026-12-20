@@ -1,0 +1,175 @@
+---
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: &app obsidian-vault
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  install:
+    remediation:
+      retries: 3
+  upgrade:
+    cleanupOnFail: true
+    remediation:
+      retries: 3
+      strategy: rollback
+  values:
+    controllers:
+      obsidian-vault:
+        # One writer to the vault volume, and a single LiveSync database.
+        replicas: 1
+        strategy: Recreate
+        annotations:
+          reloader.stakater.com/auto: "true"
+        initContainers:
+          seed:
+            image: &livesync
+              # Official headless Self-hosted LiveSync client; renovate: pin is
+              # the CLI image's own tag, which carries a -cli suffix.
+              repository: ghcr.io/vrtmrz/livesync-cli
+              tag: 1.0.57-cli@sha256:9830f3cb71fa60b30dcd04031da72f5d926d91b0ece2e576055b5079f8c114f8
+            command: ["/bin/sh", "-euc"]
+            args:
+              - |
+                settings=/state/livesync/settings.json
+                if [ ! -e /state/livesync/.seeded ]; then
+                  mkdir -p /state/livesync
+                  livesync-cli init-settings "$settings"
+                  printf '%s\n' "$SETUP_PASSPHRASE" \
+                    | livesync-cli --settings "$settings" --vault /vault --write-settings setup "$SETUP_URI"
+                  livesync-cli --settings "$settings" --vault /vault --force fetch-fast
+                  touch /state/livesync/.seeded
+                fi
+            env:
+              LIVESYNC_DB_PATH: /state/livesync
+              SETUP_URI:
+                valueFrom:
+                  secretKeyRef:
+                    name: *app
+                    key: SETUP_URI
+              SETUP_PASSPHRASE:
+                valueFrom:
+                  secretKeyRef:
+                    name: *app
+                    key: SETUP_PASSPHRASE
+            securityContext: &securityContext
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            resources:
+              requests:
+                cpu: 50m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+        containers:
+          sync:
+            image: *livesync
+            # Mirrors the vault between CouchDB and the volume in both
+            # directions: Obsidian edits arrive as files, and notes the agent
+            # writes go back out to every device.
+            args:
+              - --settings
+              - /state/livesync/settings.json
+              - --vault
+              - /vault
+              - daemon
+            env:
+              LIVESYNC_DB_PATH: /state/livesync
+            securityContext: *securityContext
+            resources:
+              requests:
+                cpu: 20m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+          memory:
+            image:
+              repository: ghcr.io/basicmachines-co/basic-memory
+              tag: 1.1.0@sha256:b443bf253ee68208dbd32ad0bff2878dea4827d564010c5cc4dd167a4c98e528
+            args:
+              - basic-memory
+              - mcp
+              - --transport
+              - streamable-http
+              - --host
+              - 0.0.0.0
+              - --port
+              - "8000"
+            env:
+              # The default project is the vault itself.
+              BASIC_MEMORY_HOME: /vault
+              BASIC_MEMORY_PROJECT_ROOT: /vault
+              BASIC_MEMORY_CONFIG_DIR: /state/basic-memory
+              BASIC_MEMORY_DEFAULT_PROJECT: main
+              BASIC_MEMORY_SYNC_CHANGES: "true"
+              BASIC_MEMORY_LOG_LEVEL: INFO
+              FASTEMBED_CACHE_PATH: /state/basic-memory/fastembed
+              # Do not rewrite existing notes: every frontmatter edit would sync
+              # back out to all the devices through LiveSync.
+              BASIC_MEMORY_ENSURE_FRONTMATTER_ON_SYNC: "false"
+            probes:
+              liveness: &probe
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 8000
+                  initialDelaySeconds: 30
+                  periodSeconds: 30
+              readiness: *probe
+              startup:
+                enabled: true
+                custom: true
+                spec:
+                  tcpSocket:
+                    port: 8000
+                  failureThreshold: 60
+                  periodSeconds: 10
+            securityContext: *securityContext
+            resources:
+              requests:
+                cpu: 50m
+                memory: 512Mi
+              limits:
+                memory: 2Gi
+    defaultPodOptions:
+      automountServiceAccountToken: false
+      enableServiceLinks: false
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+        runAsGroup: 1000
+        fsGroup: 1000
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile: { type: RuntimeDefault }
+    service:
+      app:
+        controller: obsidian-vault
+        ports:
+          http:
+            port: 8000
+    persistence:
+      vault:
+        existingClaim: *app
+        globalMounts:
+          - path: /vault
+      state:
+        existingClaim: obsidian-vault-state
+        globalMounts:
+          - path: /state
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+      home:
+        type: emptyDir
+        globalMounts:
+          - path: /home/appuser

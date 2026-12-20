@@ -29,7 +29,7 @@
    - **`mcp-kubesearch`**: Searching upstream Helm charts, chart values (`values.yaml`), release history, and container image versions.
    - **`mcp-arr-stack`**: Checking Radarr/Sonarr download queues, reviewing media libraries, searching missing episodes/movies, and indexer status via Prowlarr.
    - **`mcp-home-assistant`**: Inspecting smart home entity states, listing devices/areas, evaluating HA templates, and triggering automation events.
-   - **`mcp-memory`**: Storing and retrieving entity relationships, complex project context, and long-term knowledge across agent sessions.
+   - **`mcp-obsidian-vault`**: Searching, reading and writing the Obsidian vault as linked Markdown notes, and keeping long-term knowledge across agent sessions.
 
 ## Topic & Subsystem Documentation Index
 

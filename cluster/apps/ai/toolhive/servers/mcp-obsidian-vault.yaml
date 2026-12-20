@@ -1,0 +1,16 @@
+---
+# The server itself is the `obsidian-vault` app next to this operator, not an
+# operator-managed pod: it must share the vault volume with the LiveSync client,
+# and a ReadWriteOnce volume cannot be split across two pods. This entry only
+# adds it to the gateway's group.
+apiVersion: toolhive.stacklok.dev/v1beta1
+kind: MCPServerEntry
+metadata:
+  name: mcp-obsidian-vault
+spec:
+  groupRef:
+    name: toolhive-servers
+  remoteUrl: http://obsidian-vault.ai.svc.cluster.local:8000/mcp
+  transport: streamable-http
+  # An in-cluster Service address.
+  allowPrivateEndpoint: true

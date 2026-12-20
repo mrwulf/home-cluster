@@ -8,6 +8,7 @@ resources:
   # Flux-Kustomizations
   - ./chromadb/ks.yaml
   - ./lifeos-agent/ks.yaml
+  - ./obsidian-vault/ks.yaml
   - ./odysseus/ks.yaml
   - ./ollama/ks.yaml
   - ./open-webui/ks.yaml
