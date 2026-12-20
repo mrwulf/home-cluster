@@ -31,6 +31,12 @@
    - **`mcp-home-assistant`**: Inspecting smart home entity states, listing devices/areas, evaluating HA templates, and triggering automation events.
    - **`mcp-obsidian-vault`**: Searching the Obsidian vault and keeping long-term knowledge across agent sessions. Only notes under `AI/` are written back to the vault; edits elsewhere stay in a disposable copy.
 
+3. **Use the Memory MCP**: Agents SHOULD use `mcp-obsidian-vault` as long-term memory.
+   - **Before starting**: search it for earlier decisions, known dead ends, and context on the system you are about to change.
+   - **After finishing**: save durable findings (a root cause, a non-obvious constraint, a decision and its reason) as a note. Do not save what the repo or git history already records.
+   - **Where to write**: always write under the `AI/` folder (for example `AI/home-cluster/<topic>`). Notes written anywhere else stay in a disposable copy and never reach the vault.
+   - **Never store** secrets, tokens, or PII in a note. The vault syncs to personal devices.
+
 ## Topic & Subsystem Documentation Index
 
 > [!IMPORTANT]
@@ -44,6 +50,7 @@
 - **[docs/tdarr_optimization_guide.md](docs/tdarr_optimization_guide.md)**: Hardware-accelerated media transcoding (Intel QuickSync / i915 GPU parameters and HandBrake/FFmpeg presets).
 - **[docs/renovate_self_hosting.md](docs/renovate_self_hosting.md)**: Self-hosted Renovate runner setup, schedules, and regex managers.
 - **[docs/tor_ingress_egress_notes.md](docs/tor_ingress_egress_notes.md)**: Tor onion services and private ingress/egress configurations.
+- **[docs/agent_memory.md](docs/agent_memory.md)**: How agents share long-term memory through the Obsidian vault MCP, why writes go only under `AI/`, and the instructions snippet to give other agents.
 
 ## Operational & Maintenance Procedures
 
