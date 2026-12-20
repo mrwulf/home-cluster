@@ -105,6 +105,8 @@ spec:
               - "8000"
             env:
               # The default project is the vault itself.
+              # The image's own home directory is not writable here.
+              HOME: /tmp
               BASIC_MEMORY_HOME: /vault
               BASIC_MEMORY_PROJECT_ROOT: /vault
               BASIC_MEMORY_CONFIG_DIR: /state/basic-memory
@@ -169,7 +171,3 @@ spec:
         type: emptyDir
         globalMounts:
           - path: /tmp
-      home:
-        type: emptyDir
-        globalMounts:
-          - path: /home/appuser
