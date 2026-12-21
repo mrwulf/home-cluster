@@ -70,7 +70,7 @@ spec:
                   uri=$($B remote-export "$id" | grep '^sls+' \
                     | sed -E 's#^sls\+https://([^@]+@)[^/]+/#sls+http://\1obsidian-couchdb.databases.svc.cluster.local:5984/#')
                   $B --write-settings remote-set "$id" "$uri"
-                  $B --force fetch-fast
+                  $B --force fetch
                   touch /state/livesync/.seeded
                 fi
             env:
