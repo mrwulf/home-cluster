@@ -65,6 +65,15 @@ These apply to **every** change. Do not check anything in that violates them.
 
 12. **Use the tools you have.** Use the MCP servers you have whenever possible. Additional local tools are managed via `mise`. There are some common tasks defined in `Taskfile.yml`. You can also run `task` to see the available tasks.
 
+13. **Always use the Obsidian vault memory MCP.** Before starting, search `mcp-obsidian-vault` for earlier decisions and known dead ends; after finishing, save durable findings under `AI/home-cluster/`.
+    Never store secrets, tokens, or PII in a note. See [docs/agent_memory.md](docs/agent_memory.md).
+
+14. **Work in a git worktree or a clean branch, never in a dirty checkout.** Start every task from a fresh worktree (`git worktree add <path> -b <user>/<topic> origin/main`) or a clean branch off `main`.
+    Do not pile changes onto an unrelated branch or a working tree that has uncommitted changes from other work.
+
+15. **A PR is always the end of coding work.** When the change is committed and `task test:all` passes, push the branch and open a PR without asking. Never stop to ask whether a PR is wanted.
+    This covers opening the PR only, not merging it. Rule 7 applies to the PR title and body.
+
 ## Toolchain
 
 | Concern           | Choice                                                                                                                         |
