@@ -25,6 +25,8 @@ spec:
   postBuild:
     substitute:
       APP: *app
+      APP_UID: "0"
+      APP_GID: "0"
       VOLSYNC_CLAIM: stirling-pdf-data
       VOLSYNC_CAPACITY: 2Gi
       VOLSYNC_NFS_START_MINUTE: "44"
