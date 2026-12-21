@@ -14,7 +14,10 @@
 10. **Fulfill Implementation Plans**: Verify all design components (auth, secrets, networking, observability) before completion.
 11. **Pin Container Tags**: Never use unpinned `latest` tags without immutable SHA256 digests.
 12. **End-to-End GitOps Runtime Verification**: In GitOps-managed components (Flux, OpenTofu Controller), never declare a task complete based on local file edits, git commit/push, or CR `Ready` status alone. You MUST wait for Flux/OpenTofu reconciliation to complete and perform live empirical runtime verification (e.g. SSH into host, `kubectl exec`, or inspecting active container/service status) on the target workload.
-13. **Definition of Done for Agents**: An agent is not done with a task in this repository until changes have been committed, pushed to git, and validated (including end-to-end runtime verification where applicable).
+13. **Always Use the Memory MCP**: See "Use the Memory MCP" below; this is mandatory, not optional.
+14. **Worktrees or Clean Branches**: Start every task in a fresh git worktree or a clean branch off `main`; never build on a dirty checkout or an unrelated branch.
+15. **Always Open a PR**: When coding is done and tests pass, push and open a PR without asking. Never stop to ask whether one is wanted (opening only, not merging).
+16. **Definition of Done for Agents**: An agent is not done with a task in this repository until changes have been committed, pushed to git, opened as a PR, and validated (including end-to-end runtime verification where applicable).
 
 ## Mandatory Tool Usage & Operation Rules
 
@@ -31,7 +34,7 @@
    - **`mcp-home-assistant`**: Inspecting smart home entity states, listing devices/areas, evaluating HA templates, and triggering automation events.
    - **`mcp-obsidian-vault`**: Searching the Obsidian vault and keeping long-term knowledge across agent sessions. Only notes under `AI/` are written back to the vault; edits elsewhere stay in a disposable copy.
 
-3. **Use the Memory MCP**: Agents SHOULD use `mcp-obsidian-vault` as long-term memory.
+3. **Use the Memory MCP**: Agents MUST use `mcp-obsidian-vault` as long-term memory.
    - **Before starting**: search it for earlier decisions, known dead ends, and context on the system you are about to change.
    - **After finishing**: save durable findings (a root cause, a non-obvious constraint, a decision and its reason) as a note. Do not save what the repo or git history already records.
    - **Where to write**: always write under the `AI/` folder (for example `AI/home-cluster/<topic>`). Notes written anywhere else stay in a disposable copy and never reach the vault.
