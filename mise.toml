@@ -6,6 +6,10 @@ kubectl = "1.38.0"
 task = "3.55.0"
 yq = "4.55.1"
 jq = "1.8.2"
+# Used by .taskfiles: volsync unlock/list/restore render templates with
+# envsubst; enroll, toolbox and tofu decrypt cluster-secrets.sops.yaml with sops.
+envsubst = "1.4.3"
+sops = "3.13.3"
 # Keep in sync with talosVersion in talos/talenv.yaml — an older client can't
 # decode config documents (e.g. BondConfig) introduced by a newer Talos release.
 talosctl = "1.14.8"
