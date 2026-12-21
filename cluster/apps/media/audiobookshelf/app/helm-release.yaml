@@ -20,11 +20,27 @@ spec:
             fsGroup: 568
             fsGroupChangePolicy: OnRootMismatch
             seccompProfile: { type: RuntimeDefault }
-        containers:
-          app:
-            image:
+        initContainers:
+          # 3.x rewrites the React client build in place at startup, so .next must be
+          # writable; seed an emptyDir with it to keep the root filesystem read-only.
+          seed-next:
+            image: &image
               repository: ghcr.io/advplyr/audiobookshelf
               tag: 3.0.0
+            command: ["/bin/sh", "-c", "cp -a /app/client-react/.next/. /seed/"]
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities: { drop: ["ALL"] }
+            resources:
+              requests:
+                cpu: 10m
+                memory: 64Mi
+              limits:
+                memory: 256Mi
+        containers:
+          app:
+            image: *image
             env:
               AUDIOBOOKSHELF_UID: 568
               AUDIOBOOKSHELF_GID: 568
@@ -97,6 +113,14 @@ spec:
               - path: /metadata
                 readOnly: false
                 subPath: config/metadata
+      next:
+        type: emptyDir
+        advancedMounts:
+          audiobookshelf:
+            seed-next:
+              - path: /seed
+            app:
+              - path: /app/client-react/.next
       cache:
         type: emptyDir
         globalMounts:
