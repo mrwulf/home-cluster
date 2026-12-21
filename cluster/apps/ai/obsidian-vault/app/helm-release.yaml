@@ -38,6 +38,15 @@ spec:
               - |
                 settings=/state/livesync/settings.json
                 B="livesync-cli --settings $settings --vault /vault"
+                # `touch /state/livesync/.rebuild` and restart to start over: the vault
+                # is emptied (a seed into old files hides notes LiveSync refuses to
+                # write) and the local database is dropped, so the block below
+                # re-fetches everything. The mirror under /state is left alone, so
+                # notes agents wrote to AI/ come back through mirror-init.
+                if [ -e /state/livesync/.rebuild ]; then
+                  find /vault -mindepth 1 -delete
+                  rm -rf /state/livesync
+                fi
                 if [ ! -e /state/livesync/.seeded ]; then
                   rm -rf /state/livesync
                   mkdir -p /state/livesync
