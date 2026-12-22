@@ -87,6 +87,13 @@ Remove an entry once the underlying issue is resolved and the real fix is applie
   from the pinned release with `.github/rowboat-web/patch.mjs`, which swaps DCR for the fixed Pocket ID client
   `rowboat-web`. The desktop app still can't sign in. Re-check the patch anchors on every Rowboat bump.
 
+- **Kubernetes held at `v1.37.4`** (`cluster/apps/system-upgrade/tuppr/upgrades/kubernetesupgrade.yaml`, `talos/talenv.yaml`).
+  tuppr's upgrade job fails with `unsupported upgrade path 1.37->1.38` because the talosctl shipped with
+  Talos `v1.14.8` doesn't support Kubernetes 1.38. Renovate is held to `1.37.x` for `ghcr.io/siderolabs/kubelet`
+  in `.github/renovate/groups.json5`. After the next Talos upgrade that supports 1.38, drop that rule and
+  bump both files to `v1.38.x`.
+  Checked 2026-12-21.
+
 ## Needs a real fix (not upstream-blocked, just not done yet)
 
 - **No BMC/IPMI check yet for node3's 2026-09-24T19:46:41Z reboot.**
