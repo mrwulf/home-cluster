@@ -26,7 +26,7 @@ spec:
           seed-next:
             image: &image
               repository: ghcr.io/advplyr/audiobookshelf
-              tag: 3.0.0
+              tag: 3.0.1
             command: ["/bin/sh", "-c", "cp -a /app/client-react/.next/. /seed/"]
             securityContext:
               allowPrivilegeEscalation: false
