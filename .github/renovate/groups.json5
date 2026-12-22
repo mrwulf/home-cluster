@@ -165,6 +165,11 @@
       separateMinorPatch: true,
     },
     {
+      description: "Hold kubelet at 1.37.x: talosctl in Talos v1.14.8 rejects the 1.37->1.38 upgrade path (see TODO.md)",
+      matchPackageNames: ["ghcr.io/siderolabs/kubelet"],
+      allowedVersions: "/^v?1\\.37\\./",
+    },
+    {
       description: "external-dns chart and the Talos-bootstrapped DNSEndpoint CRD version",
       groupName: "external-dns",
       matchPackageNames: ["external-dns", "kubernetes-sigs/external-dns"],
