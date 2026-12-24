@@ -1,0 +1,22 @@
+---
+# SilverBullet reads the client ID, secret and issuer in its own UI (Settings →
+# Authentication), not from env vars, so this Secret is only a place to copy them from.
+apiVersion: pocketid.internal/v1alpha1
+kind: PocketIDOIDCClient
+metadata:
+  name: silverbullet
+spec:
+  name: SilverBullet
+  pkceEnabled: true
+  launchUrl: https://notes.home.${SECRET_DOMAIN}/
+  callbackUrls:
+    - https://notes.home.${SECRET_DOMAIN}/.auth/central/oidc/callback
+  allowedUserGroups:
+    - name: users
+      namespace: auth
+  secret:
+    name: silverbullet-oidc-credentials
+    keys:
+      clientID: OIDC_CLIENT_ID
+      clientSecret: OIDC_CLIENT_SECRET
+      issuerUrl: OIDC_ISSUER
