@@ -80,7 +80,7 @@ spec:
           app:
             image:
               repository: learnedmachine/whisperx-asr-service
-              tag: 0.5.2
+              tag: 0.5.3
             env:
               PYTHONWARNINGS: "ignore::UserWarning"
               DEVICE: "cpu"
