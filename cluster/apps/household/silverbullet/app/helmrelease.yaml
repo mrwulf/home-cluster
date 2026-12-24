@@ -91,7 +91,30 @@ spec:
               - identifier: app
                 port: http
 
+    configMaps:
+      # The image only creates a passwd entry when it starts as root and drops to
+      # PUID. This pod starts non-root, and ssh (used by git sync) refuses to run
+      # for a uid with no passwd entry. Home is /tmp, which is an emptyDir.
+      identity:
+        data:
+          passwd: |
+            root:x:0:0:root:/root:/bin/sh
+            silverbullet:x:${APP_UID}:${APP_GID}:silverbullet:/tmp:/bin/sh
+          group: |
+            root:x:0:
+            silverbullet:x:${APP_GID}:
+
     persistence:
+      identity:
+        type: configMap
+        identifier: identity
+        globalMounts:
+          - path: /etc/passwd
+            subPath: passwd
+            readOnly: true
+          - path: /etc/group
+            subPath: group
+            readOnly: true
       data:
         existingClaim: "${VOLSYNC_CLAIM}"
         globalMounts:
