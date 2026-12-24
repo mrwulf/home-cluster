@@ -18,6 +18,7 @@ resources:
   - photon/ks.yaml
   - plainspace/ks.yaml
   - postiz/ks.yaml
+  - silverbullet/ks.yaml
   - stirling-pdf/ks.yaml
   - super-productivity/ks.yaml
   - trek/ks.yaml
