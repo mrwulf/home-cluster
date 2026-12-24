@@ -36,7 +36,7 @@ spec:
               # Official headless Self-hosted LiveSync client; renovate: pin is
               # the CLI image's own tag, which carries a -cli suffix.
               repository: ghcr.io/vrtmrz/livesync-cli
-              tag: 1.0.57-cli@sha256:9830f3cb71fa60b30dcd04031da72f5d926d91b0ece2e576055b5079f8c114f8
+              tag: 1.0.58-cli@sha256:485ebd05685a37084059cd4105e074fb5d9391fadc9f41ed99fe12bfb2e993cb
             command: ["/bin/sh", "-euc"]
             args:
               - |
