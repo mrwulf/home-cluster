@@ -11,6 +11,10 @@ spec:
     namespace: flux-system
   values:
     defaultPodOptions:
+      labels:
+        # Keep failed pods (and their logs) until the Job is pruned instead of letting the
+        # descheduler reap them after 5m.
+        descheduler.home-cluster.io/exempt: "true"
       securityContext:
         runAsUser: 568
         runAsGroup: 568
@@ -28,9 +32,9 @@ spec:
           schedule: "*/5 * * * *"
           concurrencyPolicy: Forbid
           successfulJobsHistory: 1
-          failedJobsHistory: 3
+          failedJobsHistory: 5
           ttlSecondsAfterFinished: 3600
-          backoffLimit: 0
+          backoffLimit: 1
         containers:
           main:
             image:
