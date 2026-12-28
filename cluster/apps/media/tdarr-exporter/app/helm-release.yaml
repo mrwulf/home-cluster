@@ -23,7 +23,7 @@ spec:
           main:
             image:
               repository: docker.io/homeylab/tdarr-exporter
-              tag: 3.1.0@sha256:c72fd0ecf4aa5207d4f609d09fbb6470bac9e4dc5d9524303cd7169f5751bf62
+              tag: 3.1.1@sha256:4e1a66c77818da9ad5228bfecf37924020e75ca90ef79e1063d288358c51ece8
             env:
               TDARR_URL: http://tdarr-server.media.svc.cluster.local:8265
               PROMETHEUS_PORT: "9090"
