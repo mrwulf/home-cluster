@@ -134,6 +134,11 @@ spec:
               matchers:
                 - alertname = "RecordingRulesNoData"
                 - recording = "count:up0"
+            # Evictions are bursty cleanup; re-notify hourly while the burst lasts.
+            - receiver: "ntfy"
+              matchers:
+                - alertname = "DeschedulerPodEvicted"
+              repeat_interval: 1h
             - receiver: "ntfy"
               continue: true
         inhibit_rules:

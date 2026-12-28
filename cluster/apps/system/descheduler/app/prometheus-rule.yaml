@@ -9,11 +9,13 @@ spec:
     - name: descheduler.rules
       rules:
         - alert: DeschedulerPodEvicted
+          # A single eviction is routine cleanup; only a burst is worth a notification.
+          # The alertmanager route for this alert repeats hourly (victoria-metrics helmrelease).
           expr: |-
-            increase(descheduler_pods_evicted_total[5m]) > 0
+            sum by (strategy) (increase(descheduler_pods_evicted_total[1h])) > 10
           annotations:
             summary: >-
-              Descheduler evicted pod(s) on node {{ $labels.node }} in namespace {{ $labels.namespace }} via strategy {{ $labels.strategy }} within the last 5 minutes
+              Descheduler evicted {{ $value | printf "%.0f" }} pods via strategy {{ $labels.strategy }} within the last hour
             # Metrics carry no pod names; the descheduler logs one "Evicted pod" line per eviction.
             # Grafana Explore on Loki, last 6 hours (evictions are sporadic and alerts get read late).
             # ntfy-alertmanager prints this link in the notification body.

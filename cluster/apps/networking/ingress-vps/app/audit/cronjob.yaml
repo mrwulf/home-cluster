@@ -7,12 +7,17 @@ spec:
   schedule: "*/5 * * * *"
   concurrencyPolicy: Forbid
   successfulJobsHistoryLimit: 1
-  failedJobsHistoryLimit: 3
+  failedJobsHistoryLimit: 5
   jobTemplate:
     spec:
-      backoffLimit: 0
+      backoffLimit: 1
       ttlSecondsAfterFinished: 3600
       template:
+        metadata:
+          labels:
+            # Keep failed pods (and their logs) until the Job is pruned instead of letting the
+            # descheduler reap them after 5m.
+            descheduler.home-cluster.io/exempt: "true"
         spec:
           restartPolicy: Never
           containers:
