@@ -43,7 +43,7 @@ spec:
           main:
             image:
               repository: ghcr.io/warreth/super-sync-server
-              tag: v20.4.0
+              tag: v21.0.0
             env:
               - name: NODE_ENV
                 value: production
