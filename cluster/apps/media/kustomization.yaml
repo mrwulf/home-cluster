@@ -7,6 +7,7 @@ resources:
   - isponsorblocktv/ks.yaml
   - jellyfin/ks.yaml
   # - jellyfin-pg/ks.yaml # revert for now
+  - libation/ks.yaml
   - lidarr/ks.yaml
   - ombi/ks.yaml
   - plex/ks.yaml

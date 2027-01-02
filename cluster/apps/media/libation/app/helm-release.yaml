@@ -1,0 +1,95 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/bjw-s/helm-charts/main/charts/other/app-template/schemas/helmrelease-helm-v2.schema.json
+apiVersion: helm.toolkit.fluxcd.io/v2
+kind: HelmRelease
+metadata:
+  name: libation
+spec:
+  interval: 1h
+  chartRef:
+    kind: OCIRepository
+    name: app-template
+    namespace: flux-system
+  values:
+    defaultPodOptions:
+      labels:
+        # Keep failed pods (and their logs) until the Job is pruned instead of letting the
+        # descheduler reap them after 5m.
+        descheduler.home-cluster.io/exempt: "true"
+      securityContext:
+        runAsUser: 568
+        runAsGroup: 568
+        runAsNonRoot: true
+        fsGroup: 568
+        fsGroupChangePolicy: OnRootMismatch
+        seccompProfile:
+          type: RuntimeDefault
+    controllers:
+      sync:
+        type: cronjob
+        cronjob:
+          # Scans the Audible library and downloads anything new, then exits (SLEEP_TIME=-1),
+          # exiting non-zero if the scan or any book failed so the Job shows as failed.
+          schedule: "0 4 * * *"
+          concurrencyPolicy: Forbid
+          successfulJobsHistory: 1
+          failedJobsHistory: 5
+          ttlSecondsAfterFinished: 86400
+          backoffLimit: 1
+        containers:
+          main:
+            image:
+              repository: docker.io/rmcrackan/libation
+              tag: 14.3.5
+            env:
+              SLEEP_TIME: "-1"
+              LIBATION_BOOKS_DIR: /data
+              LIBATION_CONFIG_DIR: /config
+              LIBATION_DB_DIR: /db
+              HOME: /tmp
+            envFrom:
+              - secretRef:
+                  name: libation-secret
+            securityContext:
+              allowPrivilegeEscalation: false
+              readOnlyRootFilesystem: true
+              capabilities:
+                drop:
+                  - ALL
+            resources:
+              requests:
+                cpu: 100m
+                memory: 256Mi
+              limits:
+                memory: 1Gi
+    persistence:
+      # Read-only credentials; the entrypoint copies them to /config-internal before use
+      config:
+        type: secret
+        name: libation-secret
+        items:
+          - key: AccountsSettings.json
+            path: AccountsSettings.json
+        globalMounts:
+          - path: /config
+            readOnly: true
+      # Tracks which books are already liberated; losing it would re-download the library
+      db:
+        existingClaim: "${VOLSYNC_CLAIM}"
+        globalMounts:
+          - path: /db
+      internal:
+        type: emptyDir
+        globalMounts:
+          - path: /config-internal
+      tmp:
+        type: emptyDir
+        globalMounts:
+          - path: /tmp
+      # Same share Audiobookshelf reads; own subfolder so it never mixes with readarr-audio's layout
+      audiobooks:
+        type: nfs
+        server: "${CORE_NFS_SERVER:=nas0}"
+        path: "/mnt/user/k8s/audiobooks"
+        globalMounts:
+          - path: /data
+            subPath: audible
